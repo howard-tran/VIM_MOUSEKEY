@@ -384,5 +384,5 @@ libinput debug-events # debug event
 | Agent | `claude-code` |
 | Model | `deepseek-v4.1-flash` |
 | Provider | OpenCode |
-| Cost | 1.13$ |
+| Cost | 2.54$ |
 | Prompts | `prompt/` |
