@@ -68,6 +68,13 @@ g++ -O2 -Wall -std=c++17 -o ./bin/off ./caplock_led_off.cpp
 
 XDEV="AT Translated Set 2 keyboard"
 
+# locate the device in `xinput list` and parse its id (empty = not present);
+# "|| true" keeps a grep/SIGPIPE miss from tripping set -e / pipefail
+xdev_id() {
+    xinput list 2>/dev/null | grep -F "$XDEV" | head -n1 |
+        sed -n 's/.*id=\([0-9]\+\).*/\1/p' || true
+}
+
 if [ "$DKB" = "on" ]; then
     # keyd must not grab the device, otherwise X has nothing to disable:
     # uncomment the exclusion, but only in the deployed config -- ./keyd.conf
@@ -77,7 +84,7 @@ if [ "$DKB" = "on" ]; then
 else
     # coming from a previous --DKB=on: re-enable at X while the device is
     # still visible, before keyd re-grabs it on restart
-    xinput enable "$(xinput list --id "$XDEV" 2>/dev/null)" 2>/dev/null || true
+    xinput enable "$(xdev_id)" 2>/dev/null || true
     sudo cp ./keyd.conf /etc/keyd/default.conf
 fi
 
@@ -85,14 +92,16 @@ sudo systemctl status keyd --no-pager
 sudo systemctl restart keyd
 
 if [ "$DKB" = "on" ]; then
+    sleep 1 # Extra time delay just to make sure
+
     # keyd releases the device with a short hotplug lag; one retry covers it
-    id=$(xinput list --id "$XDEV" 2>/dev/null) ||
-        { sleep 1; id=$(xinput list --id "$XDEV" 2>/dev/null) || true; }
-    if [ -n "${id:-}" ]; then
-        xinput disable "$id" && echo "built-in keyboard disabled via xinput" ||
+    id=$(xdev_id)
+    [ -n "$id" ] || { sleep 1; id=$(xdev_id); }
+    if [ -n "$id" ]; then
+        xinput disable "$id" && echo "built-in keyboard disabled via xinput (id=$id)" ||
             echo "warning: could not disable '$XDEV' via xinput" >&2
     else
-        echo "warning: '$XDEV' not found in xinput (X session? device still grabbed?)" >&2
+        echo "warning: '$XDEV' not found in xinput list (X session? device still grabbed?)" >&2
     fi
 fi
 
