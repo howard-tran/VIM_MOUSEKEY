@@ -32,14 +32,19 @@
 # kernel mirrors the LED state across keyboards.
 
 # Options:
-#   --DKB=on   Disable the built-in keyboard: install disable_builtin.rules
-#              as a udev rule (libinput ignores "AT Translated Set 2
-#              keyboard") AND uncomment the "-0001:0001" exclusion in the
-#              INSTALLED copy of keyd.conf so keyd skips it too
-#              (./keyd.conf keeps it commented).
-#   --DKB=off  (default) Keep the built-in keyboard: remove the udev rule,
-#              reload/trigger so libinput picks the device back up, and
-#              install keyd.conf with the exclusion still commented.
+#   --DKB=on   Disable the built-in keyboard at the X11 level: uncomment the
+#              "-0001:0001" exclusion in the INSTALLED copy of keyd.conf (so
+#              keyd stops EVIOCGRAB-ing it and X sees the raw device), then
+#              `xinput disable` that device. (./keyd.conf keeps it commented.)
+#   --DKB=off  (default) Keep the built-in keyboard: xinput enable + install
+#              keyd.conf with the exclusion commented (keyd grabs it again).
+#
+# The toggle is instant and nothing is persisted. Caveat: the xinput state is
+# session-scoped -- an X server restart brings the keyboard back until the
+# launcher runs again (the keyd exclusion survives). The old udev mechanism
+# (disable_builtin.rules) is unused now; remove any installed copy once:
+#   sudo rm -f /etc/udev/rules.d/a7f3c92e-disable-internal-keyboard.rules
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
 
 DKB="off"
 for arg in "$@"; do
@@ -61,26 +66,35 @@ mkdir -p ./bin
 g++ -O2 -Wall -std=c++17 -o ./bin/on  ./caplock_led_on.cpp
 g++ -O2 -Wall -std=c++17 -o ./bin/off ./caplock_led_off.cpp
 
-UDEV_RULE=/etc/udev/rules.d/a7f3c92e-disable-internal-keyboard.rules
+XDEV="AT Translated Set 2 keyboard"
+
 if [ "$DKB" = "on" ]; then
-    # libinput drops the built-in keyboard; keyd gets the same device
-    # excluded via the ids line below.
-    sudo sh -c "cat ./disable_builtin.rules > $UDEV_RULE"
-    sudo udevadm control --reload-rules
-    sudo udevadm trigger
-    # keyd ignores the device too: uncomment the exclusion, but only in
-    # the deployed config -- ./keyd.conf itself keeps "# -0001:0001".
+    # keyd must not grab the device, otherwise X has nothing to disable:
+    # uncomment the exclusion, but only in the deployed config -- ./keyd.conf
+    # itself keeps "# -0001:0001".
     sed 's/^[[:space:]]*#[[:space:]]*-0001:0001/-0001:0001/' ./keyd.conf \
         | sudo tee /etc/keyd/default.conf > /dev/null
 else
-    sudo rm -f "$UDEV_RULE"
-    sudo udevadm control --reload-rules
-    sudo udevadm trigger
+    # coming from a previous --DKB=on: re-enable at X while the device is
+    # still visible, before keyd re-grabs it on restart
+    xinput enable "$(xinput list --id "$XDEV" 2>/dev/null)" 2>/dev/null || true
     sudo cp ./keyd.conf /etc/keyd/default.conf
 fi
 
 sudo systemctl status keyd --no-pager
 sudo systemctl restart keyd
+
+if [ "$DKB" = "on" ]; then
+    # keyd releases the device with a short hotplug lag; one retry covers it
+    id=$(xinput list --id "$XDEV" 2>/dev/null) ||
+        { sleep 1; id=$(xinput list --id "$XDEV" 2>/dev/null) || true; }
+    if [ -n "${id:-}" ]; then
+        xinput disable "$id" && echo "built-in keyboard disabled via xinput" ||
+            echo "warning: could not disable '$XDEV' via xinput" >&2
+    else
+        echo "warning: '$XDEV' not found in xinput (X session? device still grabbed?)" >&2
+    fi
+fi
 
 sudo chmod +x ./keyd_monitor.py
 sudo cp ./keyd_monitor.py /usr/local/bin/keyd_monitor.py

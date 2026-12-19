@@ -37,6 +37,8 @@ This project built on keyd default socket listener, support 2 main mode (2 folde
 
 Each mode has a launcher that installs its keyd config, restarts keyd, and runs the monitor with `sudo`. Stop the monitor with `Ctrl+C`. On exit it resets the keyd config, so no layer or held key is left behind.
 
+`mouse_full` also exits (and resets) on its own when the system is about to sleep, hibernate or power off: it watches systemd-logind's `PrepareForSleep` / `PrepareForShutdown` D-Bus signals through `gdbus monitor` and `SIGTERM`, so the machine never wakes to swallowed keys or a lit capslock LED.
+
 `mouse_full`'s launcher takes one option: `--DKB=on|off` (default `off`) — `on` also disables the laptop's built-in keyboard (see [Disable built-in keyboard](#disable-built-in-keyboard)).
 
 ## `mouse_full`
@@ -102,15 +104,15 @@ I prefer using external keyboard putting on a laptop. So how to disable the keyb
 
 Keyd layer in low level system
 ```
-keyboard > evdev > keyd > libinput > desktop
+keyboard > evdev > keyd > libinput > X server > desktop
 ```
 
-+ If you ignore your device in keyd conf the device will be handle by system's evdev via udev rules.
-+ If you disable your keyboard with udev rules under `/etc/udev/rules.d` and you have a keyd conf with `[ids] *` like `reset.conf` keyd will grasp that keyboard and overwrite the libinput layer.
++ If you exclude your device in keyd conf the device goes back to the normal desktop input path — the X server sees the raw device again and `xinput` can toggle it per-device.
++ If you have a keyd conf with `[ids] *` like `reset.conf` keyd will grasp that keyboard with EVIOCGRAB, the X server never sees it as a slave device, and `xinput` has nothing to disable.
 
 From that mechanism i can implement a cool toggle strategy, to disable the laptop keyboard while `mouse_mode` is on.
-1. Leave an udev rules to ignore laptop keyboard.
-2. Default keyd conf set to `reset.conf`. Only exclude the laptop keyboard in `keyd.conf` then the keyboard will be blocked by default desktop `udev` layer.
+1. Exclude the laptop keyboard in the **installed** `keyd.conf` so keyd releases its grab.
+2. `xinput disable` the built-in device — the X server drops its events before any app sees them.
 
 `keyd.conf`
 ```conf
@@ -124,11 +126,12 @@ From that mechanism i can implement a cool toggle strategy, to disable the lapto
 
 ```
 
-The `0001:0001` always a built in laptop keyboard on nearly all linux system. The excluded keyboard will be handled by this X11 udev rules.
+The `0001:0001` always a built in laptop keyboard on nearly all linux system. The exclusion must be installed (and keyd restarted) first: while keyd holds the grab the X server does not see the device.
 
-`/etc/udev/rules.d/99-disable-internal-keyboard.rules`
-```conf
-ACTION=="add|change", ATTRS{name}=="AT Translated Set 2 keyboard", ENV{ID_INPUT_KEYBOARD}=="1", ENV{LIBINPUT_IGNORE_DEVICE}="1"
+The manual toggle, once keyd excludes the device:
+
+```sh
+xinput disable "$(xinput list --id "AT Translated Set 2 keyboard")"
 ```
 
 ### Updated: CLI supported!
@@ -212,7 +215,7 @@ The keyd config maps keys to named layers (`layer(L_F1)`, `layer(L_MOUSE)`, ...)
 + `keyd.conf` - key bindings installed at `/etc/keyd/default.conf`.
 + `mouse_key.yaml` - tunables, loaded at startup by a small built-in YAML subset reader (no PyYAML).
 + `reset.conf` - a blank keyd config. On exit the monitor writes it over `/etc/keyd/default.conf` and runs `keyd reload`, so no layer can be left held (and the arrow keys swallowed) by a dead listener.
-+ `keyd_monitor.py` - the listener described below.
++ `keyd_monitor.py` - the listener described below. Also runs a watchdog thread on logind's power-transition signals: `PrepareForSleep(true)` / `PrepareForShutdown(true)` resets the keyd config directly from the watchdog thread — the guarantee never depends on the main loop still running — then terminates the `keyd listen` stream so the normal cleanup path (release layers, stop repeaters, LED off) completes; a `SIGTERM` handler reaches it the same way. The reset is idempotent (exactly one `keyd reload` per process) and `main()`'s finally repeats it on every exit path, so no route — including a `UInput` permission failure before the loop ever started — can leave the bindings installed.
 + `keyd_monitor.sh` - installs `keyd.conf`, restarts keyd, and runs the monitor with `sudo`.
 + `caplock_led_on.cpp` / `caplock_led_off.cpp` - capslock LED helpers, compiled by the launcher to `bin/on` / `bin/off` and executed by the monitor (`mouse_full` only).
 
@@ -335,10 +338,17 @@ A standalone Caplock led toggle do not work properly without some key pressed. N
 
 `./mouse_full/keyd_monitor.sh --DKB=on` disables the laptop's built-in keyboard so only the external keyboard is used. It does two things:
 
-+ Installs `disable_builtin.rules` as `/etc/udev/rules.d/99-disable-internal-keyboard.rules` and reloads/triggers udev — the rule matches the built-in device (`AT Translated Set 2 keyboard`) and sets `LIBINPUT_IGNORE_DEVICE=1`, so libinput (the desktop's input path) drops it.
-+ Uncomments `-0001:0001` in the **installed** `/etc/keyd/default.conf` (the repo `keyd.conf` keeps `# -0001:0001`). libinput does not feed keyd - keyd reads evdev directly — so without this line keyd would still process the built-in keyboard's layer events. Together the two cover desktop and layers.
++ Uncomments `-0001:0001` in the **installed** `/etc/keyd/default.conf` (the repo `keyd.conf` keeps `# -0001:0001`) and restarts keyd — keyd stops EVIOCGRAB-ing the built-in device, so the X server sees it as its own slave again.
++ Runs `xinput disable` on `AT Translated Set 2 keyboard` (with one retry for the hotplug lag after keyd releases it) — the X server drops the device's events before any client sees them.
 
-`--DKB=off` (also the default with no argument) reverses everything: removes the rule, reloads/triggers udev so libinput picks the keyboard back up, and installs the config with the exclusion still commented.
+`--DKB=off` (also the default with no argument) reverses it: a best-effort `xinput enable` while the device is still visible, then installs the config with the exclusion commented so keyd grabs and translates the built-in again.
+
+Caveats: nothing is persisted. An X server restart brings the keyboard back until the launcher runs again (the keyd exclusion survives). On Wayland there is no X server to talk to — the script warns and the keyd half still applies. The previous udev-rule mechanism is unused; if you ran an older version, remove any leftover rule once:
+
+```sh
+sudo rm -f /etc/udev/rules.d/a7f3c92e-disable-internal-keyboard.rules /etc/udev/rules.d/99-disable-internal-keyboard.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger
+```
 
 # Testing the listener without keyd
 

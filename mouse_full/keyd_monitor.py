@@ -129,6 +129,21 @@ no action keeps repeating, and the capslock LED goes dark.
 It also removes the bindings, so re-run keyd_monitor.sh to use the mode
 again.
 
+The same exit path also runs when the system is about to sleep, hibernate
+or power off: a watchdog thread streams logind's PrepareForSleep /
+PrepareForShutdown D-Bus signals through `gdbus monitor`; when one arrives
+with "true" (transition starting, not the false resume) it resets the keyd
+config DIRECTLY from the watchdog thread -- so the reset holds even if the
+main thread is wedged in a uinput write when suspend hits -- and then
+terminates the `keyd listen` stream so every layer is released and the LED
+is killed before the box goes down. Nothing comes back toggled-on after a
+wake. SIGTERM (systemd stop, session teardown at shutdown) is caught the
+same way; SIGTERM would otherwise kill the process without running the
+cleanup. The reset is idempotent (lock + flag) and main()'s finally calls
+it once more, so no exit path can leave the bindings installed. If gdbus
+is missing the watchdog reports it once and keeps running: Ctrl-C/SIGTERM
+still clean up.
+
 Access: the daemon socket /var/run/keyd.socket is root:keyd, creating
 the virtual mouse needs /dev/uinput, and the LED writes need
 /sys/class/leds, so either run with sudo or join the groups:
@@ -150,6 +165,8 @@ The sticky `\\` hold must come back released by the next toggle-off:
 
 import os
 import re
+import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -439,6 +456,206 @@ def toggle_caplock_led(state):
         return 1
 
 
+# --- power-state watchdog (sleep / hibernate / shutdown) ---------------------
+
+# systemd-logind announces every imminent power transition on the D-Bus
+# system bus (org.freedesktop.login1.Manager on /org/freedesktop/login1):
+#
+#   PrepareForSleep(boolean)               true  = suspend/hibernate starting
+#                                          false = resumed
+#   PrepareForShutdown(boolean)            true  = power-off/reboot starting
+#   PrepareForShutdownWithFlags(bool, ...) same first-arg semantics
+#
+# Sleeping with the mode toggled on would come back with swallowed vim
+# keys, a stuck layer and a lit capslock LED, so on every "true" the
+# watchdog FIRST resets the keyd config itself (reset_keyd_config():
+# reset.conf over /etc/keyd/default.conf + keyd reload) -- that guarantee
+# never rides on the main thread, which can be wedged in a uinput write
+# when suspend hits -- THEN kills the `keyd listen` stream so run()'s
+# finally releases all layers, stops the repeaters and turns the LED off.
+# All callers are collapsed into one reload per process by a lock+flag.
+#
+# The signals are read by streaming `gdbus monitor` from a daemon thread,
+# so no python D-Bus module is required (and sudo may use a different
+# interpreter than the user's). Two gdbus output styles are parsed:
+#
+#   modern, one line:
+#     /org/freedesktop/login1: org.freedesktop.login1.Manager.PrepareForSleep (true,)
+#   older, header + indented args:
+#     signal time=... path=/org/freedesktop/login1; ... member=PrepareForSleep
+#        boolean true
+#
+# Only the first boolean counts: PrepareForSleep(false) is the resume, by
+# which time this process is long gone anyway.
+
+POWER_MEMBERS = ("PrepareForSleep", "PrepareForShutdown",
+                 "PrepareForShutdownWithFlags")
+_POWER_ONE_LINE = re.compile(
+    r"\.(%s)\s*\((true|false)[,)]" % "|".join(POWER_MEMBERS))
+_POWER_MEMBER_HDR = re.compile(
+    r"member=(%s)\b" % "|".join(POWER_MEMBERS))
+_POWER_BOOL_ARG = re.compile(r"^\s+boolean (true|false)\s*$")
+
+
+class PowerWatchdog:
+    """Call on_power_down() once when logind says the box is going down."""
+
+    def __init__(self, on_power_down):
+        self.on_power_down = on_power_down
+        self._stop = threading.Event()
+        self._proc = None
+        self._fired = False
+        self._thread = threading.Thread(target=self._run, daemon=True,
+                                        name="power-watchdog")
+
+    def start(self):
+        self._thread.start()
+        return self
+
+    def shutdown(self):
+        self._stop.set()
+        proc = self._proc
+        if proc is not None and proc.poll() is None:
+            proc.terminate()
+
+    def _fire(self, member):
+        if self._fired or self._stop.is_set():
+            return
+        self._fired = True
+        print(f"[power] {member}: system going down, exiting cleanly "
+              "(release layers, reset keyd config, LED off)",
+              file=sys.stderr, flush=True)
+        # Reset FIRST, from this thread: the keyd config must be blanked
+        # even if the main thread never wakes again (a uinput write can
+        # wedge when suspend hits), so the guarantee never rides on the
+        # EOF -> run()'s finally chain. Idempotent: the chain still runs
+        # the rest (release, repeaters, LED) and its reset call no-ops.
+        reset_keyd_config()
+        try:
+            self.on_power_down()
+        except OSError:                 # keyd listen already dead: still out
+            pass
+
+    @staticmethod
+    def parse_power_line(line, pending):
+        """Feed one gdbus-monitor line: (new_pending, fired_member|None).
+
+        Handles both output styles shown above; a non-first boolean (the
+        extra flag of PrepareForShutdownWithFlags) is ignored, matching
+        logind itself which keys the transition off its first argument.
+        """
+        m = _POWER_ONE_LINE.search(line)
+        if m:
+            return None, (m.group(1) if m.group(2) == "true" else None)
+        m = _POWER_MEMBER_HDR.search(line)
+        if m:
+            return m.group(1), None
+        if pending:
+            m = _POWER_BOOL_ARG.match(line.rstrip("\n"))
+            if m:
+                return None, (pending if m.group(1) == "true" else None)
+        return pending, None
+
+    def _run(self):
+        gdbus = shutil.which("gdbus")
+        if gdbus is None:
+            print("watchdog: gdbus not found; sleep/shutdown detection "
+                  "disabled (Ctrl-C/SIGTERM still clean up)",
+                  file=sys.stderr, flush=True)
+            return
+        pending = None
+        try:
+            self._proc = subprocess.Popen(
+                [gdbus, "monitor", "--system",
+                 "--dest", "org.freedesktop.login1",
+                 "--object-path", "/org/freedesktop/login1"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+            )
+            for line in self._proc.stdout:
+                if self._stop.is_set():
+                    return
+                pending, fired = self.parse_power_line(line, pending)
+                if fired:
+                    self._fire(fired)
+                    return
+        except OSError as exc:
+            print(f"watchdog: cannot run gdbus monitor: {exc}",
+                  file=sys.stderr, flush=True)
+        finally:
+            self.shutdown()
+
+
+def _sigterm_handler(signum, frame):
+    """SIGTERM -> clean exit. Default disposition would tear the process
+    down without run()'s finally, leaving keyd layers held and the LED on
+    (this is how systemd stops units and tears down sessions, so it must
+    reach the same cleanup as Ctrl-C)."""
+    raise SystemExit(0)
+
+
+# --- keyd config reset (idempotent, thread-safe) -----------------------------
+
+# Blanking /etc/keyd/default.conf with reset.conf + `keyd reload` is the
+# one action every exit path must guarantee before the machine sleeps or
+# dies. The stream-EOF chain (watchdog/Ctrl-C -> run()'s finally) is the
+# normal route, but the reset must not *depend* on that loop being alive:
+# the watchdog thread runs it directly the moment logind signals the
+# transition (the main thread can be wedged inside a uinput write when
+# suspend hits), and main()'s finally calls it once more so paths that
+# never reach run() -- UInput permission failure, SIGTERM before the
+# stream loop -- still reset. The lock + flag collapse the three callers
+# into exactly one reload per process, whoever arrives first.
+
+_reset_lock = threading.Lock()
+_reset_done = False
+
+
+def reset_keyd_config():
+    """Write reset.conf over /etc/keyd/default.conf and reload, once.
+
+    Thread-safe and idempotent: the first caller (watchdog, run()'s
+    finally, or main()'s finally) does the work under the lock; later
+    callers return without a second `keyd reload`. Root is required for
+    /etc/keyd (and already needed for /dev/uinput).
+    """
+    global _reset_done
+    with _reset_lock:
+        if _reset_done:
+            return
+        _reset_done = True
+        candidates = (
+            "./reset.conf",                       # launcher pushd's here
+            os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         "reset.conf"),
+        )
+        reset_conf = next((p for p in candidates if os.path.exists(p)), None)
+        if reset_conf is None:
+            print("cannot find reset.conf; leaving keyd config unchanged",
+                  file=sys.stderr)
+        else:
+            try:
+                # Equivalent to: cat ./reset.conf > /etc/keyd/default.conf
+                with open(reset_conf, "rb") as src, \
+                        open("/etc/keyd/default.conf", "wb") as dst:
+                    dst.write(src.read())
+            except OSError as exc:
+                print(f"cannot write keyd reset config: {exc}",
+                      file=sys.stderr)
+        try:
+            subprocess.run(
+                ["keyd", "reload"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+                timeout=2,          # never block an imminent shutdown on keyd
+            )
+        except subprocess.TimeoutExpired:
+            print("keyd reload timed out (keyd may already be going down)",
+                  file=sys.stderr)
+
+
 def parse_line(line):
     """Return (kind, name) or None. kind: '+' enter, '-' exit, '/' layout.
 
@@ -553,6 +770,18 @@ class Repeater:
 
     def shutdown(self):
         self._stop.set()
+        # Bounded wait so a tick already mid-write finishes before the
+        # UInput context closes (threads are daemons: if a write ever
+        # wedged, process exit reaps them regardless).
+        if self.thread.is_alive():
+            self.thread.join(timeout=1)
+        # A thread that exits from a signalled wait() skips one final
+        # tick, so the UP markers release_mouse_layer queued may never
+        # have purged their DOWN events. The loop is dead -- those
+        # entries can no longer fire, so drop them (tick() only holds
+        # the lock for microseconds, never across callbacks).
+        with self._lock:
+            self.events.clear()
 
 
 class ScrollRepeater(Repeater):
@@ -773,37 +1002,14 @@ class VirtualMouse:
         self.move_repeater.shutdown()
 
     def reset_keyd_layers(self):
-        """Blank keyd's config, then reload to drop every layer/toggle.
+        """Drop every layer/toggle by resetting the keyd config.
 
-        Writing reset.conf over /etc/keyd/default.conf and asking keyd to
-        rebuild every keyboard from that now-empty config clears all toggled
-        layers (keyd has no IPC call for 'toggle <layer>'). Root is required
-        (and already needed for /dev/uinput).
+        Delegates to the idempotent module-level reset_keyd_config(): the
+        watchdog thread (on a power event) and main()'s finally may have
+        already run it -- the reset must not depend on this loop being
+        alive -- and a repeat call is a deliberate no-op.
         """
-        candidates = (
-            "./reset.conf",                       # launcher pushd's here
-            os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                         "reset.conf"),
-        )
-        reset_conf = next((p for p in candidates if os.path.exists(p)), None)
-        if reset_conf is None:
-            print("cannot find reset.conf; leaving keyd config unchanged",
-                  file=sys.stderr)
-        else:
-            try:
-                # Equivalent to: cat ./reset.conf > /etc/keyd/default.conf
-                with open(reset_conf, "rb") as src, \
-                        open("/etc/keyd/default.conf", "wb") as dst:
-                    dst.write(src.read())
-            except OSError as exc:
-                print(f"cannot write keyd reset config: {exc}",
-                      file=sys.stderr)
-        subprocess.run(
-            ["keyd", "reload"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=False,
-        )
+        reset_keyd_config()
 
 
 class DryRunMouse:
@@ -1091,6 +1297,11 @@ def main():
         run(sys.stdin, DryRunMouse())        # test mode: feed fake listen lines
         return
 
+    # SIGTERM reaches us from `systemctl stop` / session teardown at
+    # shutdown; exit like Ctrl-C so run()'s finally resets keyd instead
+    # of the default handler killing the process with layers still held.
+    signal.signal(signal.SIGTERM, _sigterm_handler)
+
     # Force the indicator off before anything else: a previous monitor that
     # died without cleanup may have left the capslock LED lit.
     toggle_caplock_led(False)
@@ -1101,6 +1312,12 @@ def main():
         text=True,
         bufsize=1,                           # line-buffered
     )
+
+    # About to sleep / hibernate / power off: logind's PrepareForSleep /
+    # PrepareForShutdown(true) terminates `keyd listen`, and the EOF runs
+    # the same cleanup as Ctrl-C (release layers, reset keyd config, LED
+    # off) while the machine is still awake.
+    watchdog = PowerWatchdog(proc.terminate).start()
     try:
         with UInput(CAPABILITIES, name="my-virtual-mouse") as ui:
             run(proc.stdout, VirtualMouse(ui))
@@ -1113,6 +1330,12 @@ def main():
         pass
     finally:
         # Whatever the exit reason, the LED must not stay on.
+        watchdog.shutdown()                  # stop the gdbus monitor stream
+        # Last-line keyd reset for paths that never reached run()'s finally
+        # (UInput permission failure, SIGTERM before the stream loop, a
+        # wedged main thread the watchdog reset already covered).
+        # Idempotent: no-op when the watchdog or run() reset it first.
+        reset_keyd_config()
         toggle_caplock_led(False)
         # Distinguish "we stopped it" from "keyd listen died on its own".
         if proc.poll() is None:
