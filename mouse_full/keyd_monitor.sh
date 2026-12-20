@@ -118,4 +118,7 @@ sudo mkdir -p /usr/local/bin/bin
 sudo cp ./bin/on ./bin/off /usr/local/bin/bin/
 sudo /usr/local/bin/keyd_monitor.py
 
+sleep 1
+./toggle_touchpad_on.sh
+
 popd > /dev/null
