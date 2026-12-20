@@ -1,0 +1,480 @@
+!_TAG_FILE_FORMAT	2	/extended format; --format=1 will not append ;" to lines/
+!_TAG_FILE_SORTED	1	/0=unsorted, 1=sorted, 2=foldcase/
+!_TAG_OUTPUT_EXCMD	mixed	/number, pattern, mixed, or combineV2/
+!_TAG_OUTPUT_FILESEP	slash	/slash or backslash/
+!_TAG_OUTPUT_MODE	u-ctags	/u-ctags or e-ctags/
+!_TAG_PATTERN_LENGTH_LIMIT	96	/0 for no limit/
+!_TAG_PROC_CWD	/home/howard/project/ARC_02/MOUSEKEY/	//
+!_TAG_PROGRAM_AUTHOR	Universal Ctags Team	//
+!_TAG_PROGRAM_NAME	Universal Ctags	/Derived from Exuberant Ctags/
+!_TAG_PROGRAM_URL	https://ctags.io/	/official site/
+!_TAG_PROGRAM_VERSION	5.9.0	//
+(OPTIONAL) Setup: disable laptop keyboard while `mouse_mode` one	README.md	/^## (OPTIONAL) Setup: disable laptop keyboard while `mouse_mode` one$/;"	s	chapter:Requirements
+1. Why root-vs-user is the crux	.report/touchpad-tap-toggle.md	/^## 1. Why root-vs-user is the crux$/;"	s	chapter:Running the touchpad tap toggle as the session user
+1. Why the keyd exclusion still matters	.report/dkb-xinput-proposal.md	/^## 1. Why the keyd exclusion still matters$/;"	s	chapter:Switching the built-in keyboard toggle from udev rules to X11
+1Where each mechanism cuts the input stack	.report/dkb-xinput-proposal.html	/^  <h2><span class="num">1<\/span>Where each mechanism cuts the input stack<\/h2>$/;"	i
+2. Execution sequence, old vs new	.report/dkb-xinput-proposal.md	/^## 2. Execution sequence, old vs new$/;"	s	chapter:Switching the built-in keyboard toggle from udev rules to X11
+2. How the scripts drop to the session user	.report/touchpad-tap-toggle.md	/^## 2. How the scripts drop to the session user$/;"	s	chapter:Running the touchpad tap toggle as the session user
+2Execution sequence, old vs new	.report/dkb-xinput-proposal.html	/^  <h2><span class="num">2<\/span>Execution sequence, old vs new<\/h2>$/;"	i
+3. Proposed launcher code	.report/dkb-xinput-proposal.md	/^## 3. Proposed launcher code$/;"	s	chapter:Switching the built-in keyboard toggle from udev rules to X11
+3. toggle_touchpad_off.sh	.report/touchpad-tap-toggle.md	/^## 3. toggle_touchpad_off.sh$/;"	s	chapter:Running the touchpad tap toggle as the session user
+3Proposed launcher code	.report/dkb-xinput-proposal.html	/^  <h2><span class="num">3<\/span>Proposed launcher code<\/h2>$/;"	i
+4. Trade-offs vs the udev mechanism	.report/dkb-xinput-proposal.md	/^## 4. Trade-offs vs the udev mechanism$/;"	s	chapter:Switching the built-in keyboard toggle from udev rules to X11
+4. toggle_touchpad_on.sh	.report/touchpad-tap-toggle.md	/^## 4. toggle_touchpad_on.sh$/;"	s	chapter:Running the touchpad tap toggle as the session user
+4Trade-offs vs the udev mechanism	.report/dkb-xinput-proposal.html	/^  <h2><span class="num">4<\/span>Trade-offs vs the udev mechanism<\/h2>$/;"	i
+5. Decisions (as applied)	.report/dkb-xinput-proposal.md	/^## 5. Decisions (as applied)$/;"	s	chapter:Switching the built-in keyboard toggle from udev rules to X11
+5. Monitor wiring (`keyd_monitor.py`)	.report/touchpad-tap-toggle.md	/^## 5. Monitor wiring (`keyd_monitor.py`)$/;"	s	chapter:Running the touchpad tap toggle as the session user
+5Open decisions — your call before I apply	.report/dkb-xinput-proposal.html	/^  <h2><span class="num">5<\/span>Open decisions — your call before I apply<\/h2>$/;"	i
+6. Launcher (`keyd_monitor.sh`)	.report/touchpad-tap-toggle.md	/^## 6. Launcher (`keyd_monitor.sh`)$/;"	s	chapter:Running the touchpad tap toggle as the session user
+6. Verification once applied (on hardware)	.report/dkb-xinput-proposal.md	/^## 6. Verification once applied (on hardware)$/;"	s	chapter:Switching the built-in keyboard toggle from udev rules to X11
+6Verification once applied (on hardware)	.report/dkb-xinput-proposal.html	/^  <h2><span class="num">6<\/span>Verification once applied (on hardware)<\/h2>$/;"	i
+7. Caveats / verify on hardware	.report/touchpad-tap-toggle.md	/^## 7. Caveats \/ verify on hardware$/;"	s	chapter:Running the touchpad tap toggle as the session user
+ANSI	mouse_click/keyd_monitor.py	/^ANSI = re.compile(r"\\x1b\\[[0-9;]*m")$/;"	v
+ANSI	mouse_full/keyd_monitor.py	/^ANSI = re.compile(r"\\x1b\\[[0-9;]*m")$/;"	v
+About	README.md	/^# About$/;"	c
+Acceleration formula	README.md	/^## Acceleration formula$/;"	s	chapter:Why i made this ?
+Already applied this session (for reference)	.report/dkb-xinput-proposal.md	/^## Already applied this session (for reference)$/;"	s	chapter:Switching the built-in keyboard toggle from udev rules to X11
+Architecture	README.md	/^# Architecture$/;"	c
+BUTTONS	mouse_click/keyd_monitor.py	/^BUTTONS = {$/;"	v
+CAPABILITIES	mouse_click/keyd_monitor.py	/^CAPABILITIES = {$/;"	v
+CAPABILITIES	mouse_full/keyd_monitor.py	/^CAPABILITIES = {$/;"	v
+CONFIG	mouse_click/keyd_monitor.py	/^CONFIG = _load_mouse_key()$/;"	v
+CONFIG	mouse_full/keyd_monitor.py	/^CONFIG = _load_mouse_key()$/;"	v
+CONFIG	prompt/esc_mousekey.py	/^CONFIG = {}$/;"	v
+Capslock LED	README.md	/^### Capslock LED$/;"	S	section:Mouse mode""`mouse_full` mode
+Click and scroll	README.md	/^### Click and scroll$/;"	S	section:Mouse mode""`mouse_full` mode
+DOWN	mouse_click/keyd_monitor.py	/^    DOWN = "-"$/;"	v	class:KEY_STATE
+DOWN	mouse_full/keyd_monitor.py	/^    DOWN = "-"$/;"	v	class:KEY_STATE
+DOWN	prompt/architect.py	/^    DOWN    = "-"$/;"	v	class:KEY_STATE
+DX	mouse_full/keyd_monitor.py	/^DX = int(_need(_move, "step_x"))$/;"	v
+DX_FAST	mouse_full/keyd_monitor.py	/^DX_FAST = int(_need(_move, "fast_step_x"))$/;"	v
+DX_FASTEST	mouse_full/keyd_monitor.py	/^DX_FASTEST = int(_need(_move, "fastest_step_x"))$/;"	v
+DY	mouse_full/keyd_monitor.py	/^DY = int(_need(_move, "step_y"))$/;"	v
+DY_FAST	mouse_full/keyd_monitor.py	/^DY_FAST = int(_need(_move, "fast_step_y"))$/;"	v
+DY_FASTEST	mouse_full/keyd_monitor.py	/^DY_FASTEST = int(_need(_move, "fastest_step_y"))$/;"	v
+Decision summary	.report/dkb-xinput-proposal.md	/^## Decision summary$/;"	s	chapter:Switching the built-in keyboard toggle from udev rules to X11
+Decision summary	.report/touchpad-tap-toggle.md	/^## Decision summary$/;"	s	chapter:Running the touchpad tap toggle as the session user
+Disable built-in keyboard	README.md	/^### Disable built-in keyboard$/;"	S	section:Mouse mode""`mouse_full` mode
+DryRunMouse	mouse_click/keyd_monitor.py	/^class DryRunMouse:$/;"	c
+DryRunMouse	mouse_full/keyd_monitor.py	/^class DryRunMouse:$/;"	c
+FASTEST_MOVES	mouse_full/keyd_monitor.py	/^FASTEST_MOVES = {$/;"	v
+FASTEST_MOVES	prompt/arrow_support.py	/^FASTEST_MOVES = {$/;"	v
+FASTEST_MOVES	prompt/esc_mousekey.py	/^FASTEST_MOVES = {}$/;"	v
+FAST_MOVES	mouse_full/keyd_monitor.py	/^FAST_MOVES = {$/;"	v
+FAST_MOVES	prompt/arrow_support.py	/^FAST_MOVES = {$/;"	v
+FAST_MOVES	prompt/esc_mousekey.py	/^FAST_MOVES = {}$/;"	v
+File structure	README.md	/^## File structure$/;"	s	chapter:Architecture
+HI_RES	mouse_click/keyd_monitor.py	/^HI_RES = int(_need(_scroll, "hi_res"))$/;"	v
+HI_RES	mouse_full/keyd_monitor.py	/^HI_RES = int(_need(_scroll, "hi_res"))$/;"	v
+How to use ?	README.md	/^# How to use ?$/;"	c
+KEY_STATE	mouse_click/keyd_monitor.py	/^class KEY_STATE(Enum):$/;"	c
+KEY_STATE	mouse_full/keyd_monitor.py	/^class KEY_STATE(Enum):$/;"	c
+KEY_STATE	prompt/architect.py	/^class KEY_STATE(Enum):$/;"	c
+Keep the xdpyinfo auth probe?	.report/dkb-xinput-proposal.html	/^      <h3>Keep the xdpyinfo auth probe?<\/h3>$/;"	j
+LED_BIN_DIR	mouse_full/keyd_monitor.py	/^LED_BIN_DIR = Path(__file__).resolve().parent \/ "bin"$/;"	v
+LED_ENABLED	mouse_full/keyd_monitor.py	/^LED_ENABLED = True$/;"	v
+L_BTN_LEFT	mouse_full/keyd.conf	/^[L_BTN_LEFT]$/;"	s
+L_BTN_LEFT_HOLD	mouse_full/keyd.conf	/^[L_BTN_LEFT_HOLD]$/;"	s
+L_BTN_RIGHT	mouse_full/keyd.conf	/^[L_BTN_RIGHT]$/;"	s
+L_F1	mouse_click/keyd.conf	/^[L_F1]$/;"	s
+L_F2	mouse_click/keyd.conf	/^[L_F2]$/;"	s
+L_F3	mouse_click/keyd.conf	/^[L_F3]$/;"	s
+L_F4	mouse_click/keyd.conf	/^[L_F4]$/;"	s
+L_F_left	mouse_full/keyd.conf	/^[L_F_left]$/;"	s
+L_F_right	mouse_full/keyd.conf	/^[L_F_right]$/;"	s
+L_MOUSE	mouse_full/keyd.conf	/^[L_MOUSE]$/;"	s
+L_S_F3	mouse_click/keyd.conf	/^[L_S_F3]$/;"	s
+L_S_F4	mouse_click/keyd.conf	/^[L_S_F4]$/;"	s
+L_arrow_down	mouse_full/keyd.conf	/^[L_arrow_down]$/;"	s
+L_arrow_left	mouse_full/keyd.conf	/^[L_arrow_left]$/;"	s
+L_arrow_right	mouse_full/keyd.conf	/^[L_arrow_right]$/;"	s
+L_arrow_up	mouse_full/keyd.conf	/^[L_arrow_up]$/;"	s
+L_down	mouse_full/keyd.conf	/^[L_down]$/;"	s
+L_left	mouse_full/keyd.conf	/^[L_left]$/;"	s
+L_right	mouse_full/keyd.conf	/^[L_right]$/;"	s
+L_scroll_down	mouse_full/keyd.conf	/^[L_scroll_down]$/;"	s
+L_scroll_left	mouse_full/keyd.conf	/^[L_scroll_left]$/;"	s
+L_scroll_right	mouse_full/keyd.conf	/^[L_scroll_right]$/;"	s
+L_scroll_up	mouse_full/keyd.conf	/^[L_scroll_up]$/;"	s
+L_up	mouse_full/keyd.conf	/^[L_up]$/;"	s
+MOD_LAYERS	mouse_full/keyd_monitor.py	/^MOD_LAYERS = {"shift", "control", "MOUSE", "alt", "altgr"}$/;"	v
+MOD_LAYERS	prompt/caplock_mouselayer.py	/^MOD_LAYERS = {"shift", "control", "alt", "altgr"}$/;"	v
+MOD_LAYERS	prompt/esc_mousekey.py	/^MOD_LAYERS = {"shift", "control", "MOUSE"}$/;"	v
+MOD_LAYERS	prompt/vim_keymap.py	/^MOD_LAYERS = {"shift", "control", "MOUSE", "alt", "altgr"}$/;"	v
+MOUSE_BUTTONS	mouse_full/keyd_monitor.py	/^MOUSE_BUTTONS = {$/;"	v
+MOUSE_BUTTONS	prompt/alt_f1.py	/^MOUSE_BUTTONS = {$/;"	v
+MOUSE_BUTTONS	prompt/vim_keymap.py	/^MOUSE_BUTTONS = {$/;"	v
+MOUSE_CLICK_LAYER	mouse_full/keyd_monitor.py	/^MOUSE_CLICK_LAYER = "F_left"$/;"	v
+MOUSE_CLICK_LAYER	prompt/alt_f1.py	/^MOUSE_CLICK_LAYER = "F_left"$/;"	v
+MOUSE_KEY	mouse_full/keyd_monitor.py	/^MOUSE_KEY = e.KEY_CAPSLOCK$/;"	v
+MOUSE_KEY	prompt/vim_keymap.py	/^MOUSE_KEY = e.KEY_1$/;"	v
+MOUSE_KEYS	mouse_full/keyd_monitor.py	/^MOUSE_KEYS = {$/;"	v
+MOUSE_KEYS	prompt/alt_f1.py	/^MOUSE_KEYS = {}$/;"	v
+MOUSE_KEYS	prompt/arrow_support.py	/^MOUSE_KEYS = {$/;"	v
+MOUSE_KEYS	prompt/caplock_mouselayer.py	/^MOUSE_KEYS = {}$/;"	v
+MOUSE_KEYS	prompt/vim_keymap.py	/^MOUSE_KEYS = {$/;"	v
+MOUSE_KEY_ACTION	prompt/esc_mousekey.py	/^MOUSE_KEY_ACTION = _need(_move, "mouse_key")$/;"	v
+MOUSE_KEY_MAP	prompt/esc_mousekey.py	/^MOUSE_KEY_MAP = {$/;"	v
+MOUSE_LAYER	mouse_full/keyd_monitor.py	/^MOUSE_LAYER = "MOUSE"$/;"	v
+MOUSE_LAYER	prompt/alt_f1.py	/^MOUSE_LAYER = ""$/;"	v
+MOUSE_LAYER	prompt/caplock_mouselayer.py	/^MOUSE_LAYER = "MOUSE"$/;"	v
+MOUSE_LAYER	prompt/vim_keymap.py	/^MOUSE_LAYER = "MOUSE"$/;"	v
+MOUSE_SCROLLS	mouse_full/keyd_monitor.py	/^MOUSE_SCROLLS = {$/;"	v
+MOUSE_SCROLLS	prompt/vim_keymap.py	/^MOUSE_SCROLLS = {$/;"	v
+MOVES	mouse_full/keyd_monitor.py	/^MOVES = {$/;"	v
+MOVES	prompt/arrow_support.py	/^MOVES = {$/;"	v
+MOVES	prompt/esc_mousekey.py	/^MOVES = {}$/;"	v
+MOVES	prompt/vim_keymap.py	/^MOVES = {}$/;"	v
+MOVES_EV_MAP	prompt/esc_mousekey.py	/^MOVES_EV_MAP = {$/;"	v
+MOVE_ARROW_DOWN	mouse_full/keyd_monitor.py	/^    MOVE_ARROW_DOWN = "move_arrow_down"$/;"	v	class:REPEAT_TYPE
+MOVE_ARROW_LEFT	mouse_full/keyd_monitor.py	/^    MOVE_ARROW_LEFT = "move_arrow_left"$/;"	v	class:REPEAT_TYPE
+MOVE_ARROW_RIGHT	mouse_full/keyd_monitor.py	/^    MOVE_ARROW_RIGHT = "move_arrow_right"$/;"	v	class:REPEAT_TYPE
+MOVE_ARROW_UP	mouse_full/keyd_monitor.py	/^    MOVE_ARROW_UP = "move_arrow_up"$/;"	v	class:REPEAT_TYPE
+MOVE_DOWN	mouse_full/keyd_monitor.py	/^    MOVE_DOWN = "move_down"$/;"	v	class:REPEAT_TYPE
+MOVE_DOWN	prompt/architect.py	/^    MOVE_DOWN   = "move_down"$/;"	v	class:REPEAT_TYPE
+MOVE_LEFT	mouse_full/keyd_monitor.py	/^    MOVE_LEFT = "move_left"$/;"	v	class:REPEAT_TYPE
+MOVE_LEFT	prompt/architect.py	/^    MOVE_LEFT   = "move_left"$/;"	v	class:REPEAT_TYPE
+MOVE_REPEAT_DELAY	mouse_full/keyd_monitor.py	/^MOVE_REPEAT_DELAY = float(_need(_move, "repeat_delay"))$/;"	v
+MOVE_REPEAT_DELAY	prompt/architect.py	/^MOVE_REPEAT_DELAY = 0$/;"	v
+MOVE_REPEAT_INTERVAL	mouse_full/keyd_monitor.py	/^MOVE_REPEAT_INTERVAL = float(_need(_move, "repeat_interval"))$/;"	v
+MOVE_REPEAT_INTERVAL	prompt/architect.py	/^MOVE_REPEAT_INTERVAL= 0$/;"	v
+MOVE_RIGHT	mouse_full/keyd_monitor.py	/^    MOVE_RIGHT = "move_right"$/;"	v	class:REPEAT_TYPE
+MOVE_RIGHT	prompt/architect.py	/^    MOVE_RIGHT  = "move_right"$/;"	v	class:REPEAT_TYPE
+MOVE_UP	mouse_full/keyd_monitor.py	/^    MOVE_UP = "move_up"$/;"	v	class:REPEAT_TYPE
+MOVE_UP	prompt/architect.py	/^    MOVE_UP     = "move_up"$/;"	v	class:REPEAT_TYPE
+Mouse mode	README.md	/^# Mouse mode$/;"	c
+MouseMoveRepeater	mouse_full/keyd_monitor.py	/^class MouseMoveRepeater(Repeater):$/;"	c
+My new approach	README.md	/^## My new approach$/;"	s
+NONE	mouse_click/keyd_monitor.py	/^    NONE = "none"$/;"	v	class:REPEAT_TYPE
+NONE	mouse_full/keyd_monitor.py	/^    NONE = "none"$/;"	v	class:REPEAT_TYPE
+NONE	prompt/architect.py	/^    NONE        = "none"$/;"	v	class:REPEAT_TYPE
+POWER_MEMBERS	mouse_full/keyd_monitor.py	/^POWER_MEMBERS = ("PrepareForSleep", "PrepareForShutdown",$/;"	v
+Pointer movement	README.md	/^### Pointer movement$/;"	S	section:Mouse mode""`mouse_full` mode
+PowerWatchdog	mouse_full/keyd_monitor.py	/^class PowerWatchdog:$/;"	c
+Proposed (xinput)awaiting approval	.report/dkb-xinput-proposal.html	/^      <h3>Proposed (xinput)<span class="state chip">awaiting approval<\/span><\/h3>$/;"	j
+README DKB section	.report/dkb-xinput-proposal.html	/^      <h3>README DKB section<\/h3>$/;"	j
+REPEAT_EVENT	mouse_click/keyd_monitor.py	/^class REPEAT_EVENT:$/;"	c
+REPEAT_EVENT	mouse_full/keyd_monitor.py	/^class REPEAT_EVENT:$/;"	c
+REPEAT_EVENT	prompt/architect.py	/^class REPEAT_EVENT:$/;"	c
+REPEAT_TYPE	mouse_click/keyd_monitor.py	/^class REPEAT_TYPE(Enum):$/;"	c
+REPEAT_TYPE	mouse_full/keyd_monitor.py	/^class REPEAT_TYPE(Enum):$/;"	c
+REPEAT_TYPE	prompt/architect.py	/^class REPEAT_TYPE(Enum):$/;"	c
+Re-assert after X restart?	.report/dkb-xinput-proposal.html	/^      <h3>Re-assert after X restart?<\/h3>$/;"	j
+Repeater	README.md	/^## Repeater$/;"	s	chapter:Architecture
+Repeater	mouse_click/keyd_monitor.py	/^class Repeater:$/;"	c
+Repeater	mouse_full/keyd_monitor.py	/^class Repeater:$/;"	c
+Repeater	prompt/architect.py	/^class Repeater:$/;"	c
+Requirements	README.md	/^# Requirements$/;"	c
+Retire disable_builtin.rules?	.report/dkb-xinput-proposal.html	/^      <h3>Retire disable_builtin.rules?<\/h3>$/;"	j
+Running the touchpad tap toggle as the session user	.report/touchpad-tap-toggle.md	/^# Running the touchpad tap toggle as the session user$/;"	c
+SCROLL	mouse_click/keyd_monitor.py	/^    SCROLL = "scroll"$/;"	v	class:REPEAT_TYPE
+SCROLL	mouse_full/keyd_monitor.py	/^    SCROLL = "scroll"$/;"	v	class:REPEAT_TYPE
+SCROLL	prompt/architect.py	/^    SCROLL      = "scroll"$/;"	v	class:REPEAT_TYPE
+SCROLLS	mouse_click/keyd_monitor.py	/^SCROLLS = {"F3", "F4", "S_F3", "S_F4"}$/;"	v
+SCROLL_REPEAT_DELAY	mouse_click/keyd_monitor.py	/^SCROLL_REPEAT_DELAY = float(_need(_scroll, "repeat_delay"))$/;"	v
+SCROLL_REPEAT_DELAY	mouse_full/keyd_monitor.py	/^SCROLL_REPEAT_DELAY = float(_need(_scroll, "repeat_delay"))$/;"	v
+SCROLL_REPEAT_DELAY	prompt/architect.py	/^SCROLL_REPEAT_DELAY = 0$/;"	v
+SCROLL_REPEAT_INTERVAL	mouse_click/keyd_monitor.py	/^SCROLL_REPEAT_INTERVAL = float(_need(_scroll, "repeat_interval"))$/;"	v
+SCROLL_REPEAT_INTERVAL	mouse_full/keyd_monitor.py	/^SCROLL_REPEAT_INTERVAL = float(_need(_scroll, "repeat_interval"))$/;"	v
+SCROLL_REPEAT_INTERVAL	prompt/architect.py	/^SCROLL_REPEAT_INTERVAL= 0$/;"	v
+SCROLL_REPEAT_SPEED	mouse_click/keyd_monitor.py	/^SCROLL_REPEAT_SPEED = float(_need(_scroll, "repeat_speed"))$/;"	v
+SCROLL_REPEAT_SPEED	mouse_full/keyd_monitor.py	/^SCROLL_REPEAT_SPEED = float(_need(_scroll, "repeat_speed"))$/;"	v
+SCROLL_REPEAT_SPEED	prompt/architect.py	/^SCROLL_REPEAT_SPEED = 0$/;"	v
+ScrollRepeater	mouse_click/keyd_monitor.py	/^class ScrollRepeater(Repeater):$/;"	c
+ScrollRepeater	mouse_full/keyd_monitor.py	/^class ScrollRepeater(Repeater):$/;"	c
+Switching the built-in keyboard toggle from udev rules to X11	.report/dkb-xinput-proposal.html	/^  <h1>Switching the built-in keyboard toggle from udev rules to X11<\/h1>$/;"	h
+Switching the built-in keyboard toggle from udev rules to X11	.report/dkb-xinput-proposal.md	/^# Switching the built-in keyboard toggle from udev rules to X11$/;"	c
+TOUCHPAD_DIR	mouse_full/keyd_monitor.py	/^TOUCHPAD_DIR = Path(__file__).resolve().parent$/;"	v
+TOUCHPAD_ENABLED	mouse_full/keyd_monitor.py	/^TOUCHPAD_ENABLED = True$/;"	v
+TOUCHPAD_OFF_SCRIPT	mouse_full/keyd_monitor.py	/^TOUCHPAD_OFF_SCRIPT = TOUCHPAD_DIR \/ "toggle_touchpad_off.sh"$/;"	v
+TOUCHPAD_ON_SCRIPT	mouse_full/keyd_monitor.py	/^TOUCHPAD_ON_SCRIPT = TOUCHPAD_DIR \/ "toggle_touchpad_on.sh"$/;"	v
+Table of contents	README.md	/^## Table of contents$/;"	s	chapter:About
+Testing the listener without keyd	README.md	/^# Testing the listener without keyd$/;"	c
+The Alt+F1 click-arm	README.md	/^### The Alt+F1 click-arm$/;"	S	section:Mouse mode""`mouse_full` mode
+The toggle machine	README.md	/^### The toggle machine$/;"	S	section:Mouse mode""`mouse_full` mode
+Today (udev)in effect	.report/dkb-xinput-proposal.html	/^      <h3>Today (udev)<span class="state chip">in effect<\/span><\/h3>$/;"	j
+UInput	prompt/architect.py	/^class UInput: # mock up class$/;"	c
+UP	mouse_click/keyd_monitor.py	/^    UP = "+"$/;"	v	class:KEY_STATE
+UP	mouse_full/keyd_monitor.py	/^    UP = "+"$/;"	v	class:KEY_STATE
+UP	prompt/architect.py	/^    UP      = "+"$/;"	v	class:KEY_STATE
+Updated: CLI supported!	README.md	/^### Updated: CLI supported!$/;"	S	section:Requirements""(OPTIONAL) Setup: disable laptop keyboard while `mouse_mode` one
+Useful CLIs	README.md	/^# Useful CLIs$/;"	c
+Vibe coding specs	README.md	/^# Vibe coding specs$/;"	c
+VirtualMouse	mouse_click/keyd_monitor.py	/^class VirtualMouse:$/;"	c
+VirtualMouse	mouse_full/keyd_monitor.py	/^class VirtualMouse:$/;"	c
+VirtualMouse	prompt/alt_f1.py	/^class VirtualMouse:$/;"	c
+VirtualMouse	prompt/architect.py	/^class VirtualMouse:$/;"	c
+VirtualMouse	prompt/caplock_mouselayer.py	/^class VirtualMouse:$/;"	c
+VirtualMouse	prompt/disable_tapping.py	/^class VirtualMouse: pass$/;"	c
+VirtualMouse	prompt/esc_mousekey.py	/^class VirtualMouse:$/;"	c
+VirtualMouse	prompt/vim_keymap.py	/^class VirtualMouse:$/;"	c
+Why Alt-Caplock instead of standalone Caplock ?	README.md	/^### Why Alt-Caplock instead of standalone Caplock ?$/;"	S	section:Mouse mode""`mouse_full` mode
+Why i made this ?	README.md	/^# Why i made this ?$/;"	c
+YamlLoader	mouse_click/keyd_monitor.py	/^class YamlLoader:$/;"	c
+YamlLoader	mouse_full/keyd_monitor.py	/^class YamlLoader:$/;"	c
+YamlLoader	prompt/vim_keymap.py	/^class YamlLoader:$/;"	c
+\x20          = layer(L_BTN_LEFT)	mouse_full/keyd.conf	/^[           = layer(L_BTN_LEFT)$/;"	s
+_POWER_BOOL_ARG	mouse_full/keyd_monitor.py	/^_POWER_BOOL_ARG = re.compile(r"^\\s+boolean (true|false)\\s*$")$/;"	v
+_POWER_MEMBER_HDR	mouse_full/keyd_monitor.py	/^_POWER_MEMBER_HDR = re.compile($/;"	v
+_POWER_ONE_LINE	mouse_full/keyd_monitor.py	/^_POWER_ONE_LINE = re.compile($/;"	v
+__init__	mouse_click/keyd_monitor.py	/^    def __init__(self, path):$/;"	m	class:YamlLoader
+__init__	mouse_click/keyd_monitor.py	/^    def __init__(self, repeat_interval, ui):$/;"	m	class:Repeater
+__init__	mouse_click/keyd_monitor.py	/^    def __init__(self, ui):$/;"	m	class:ScrollRepeater
+__init__	mouse_click/keyd_monitor.py	/^    def __init__(self, ui):$/;"	m	class:VirtualMouse
+__init__	mouse_full/keyd_monitor.py	/^    def __init__(self):$/;"	m	class:DryRunMouse
+__init__	mouse_full/keyd_monitor.py	/^    def __init__(self, on_power_down):$/;"	m	class:PowerWatchdog
+__init__	mouse_full/keyd_monitor.py	/^    def __init__(self, path):$/;"	m	class:YamlLoader
+__init__	mouse_full/keyd_monitor.py	/^    def __init__(self, repeat_interval, ui):$/;"	m	class:Repeater
+__init__	mouse_full/keyd_monitor.py	/^    def __init__(self, ui):$/;"	m	class:MouseMoveRepeater
+__init__	mouse_full/keyd_monitor.py	/^    def __init__(self, ui):$/;"	m	class:ScrollRepeater
+__init__	mouse_full/keyd_monitor.py	/^    def __init__(self, ui):$/;"	m	class:VirtualMouse
+__init__	prompt/architect.py	/^    def __init__(self, repeat_interval, ui : UInput):$/;"	m	class:Repeater
+__init__	prompt/architect.py	/^    def __init__(self, ui : UInput):$/;"	m	class:VirtualMouse
+__init__	prompt/esc_mousekey.py	/^    def __init__(self):$/;"	m	class:VirtualMouse
+__init__	prompt/vim_keymap.py	/^    def __init__(self):$/;"	m	class:VirtualMouse
+_emit	mouse_click/keyd_monitor.py	/^    def _emit(self, ev_type, code, value):$/;"	m	class:VirtualMouse
+_emit	mouse_full/keyd_monitor.py	/^    def _emit(self, ev_type, code, value):$/;"	m	class:VirtualMouse
+_emit	prompt/architect.py	/^    def _emit(self, ev_type, code, value):$/;"	m	class:VirtualMouse
+_emit	prompt/esc_mousekey.py	/^    def _emit(p1, p2, p3): pass$/;"	m	class:VirtualMouse
+_emit_no_syn	mouse_click/keyd_monitor.py	/^    def _emit_no_syn(self, ev_type, code, value):$/;"	m	class:VirtualMouse
+_emit_no_syn	mouse_full/keyd_monitor.py	/^    def _emit_no_syn(self, ev_type, code, value):$/;"	m	class:VirtualMouse
+_emit_no_syn	prompt/architect.py	/^    def _emit_no_syn(self, ev_type, code, value):$/;"	m	class:VirtualMouse
+_fire	mouse_full/keyd_monitor.py	/^    def _fire(self, member):$/;"	m	class:PowerWatchdog
+_load_mouse_key	mouse_click/keyd_monitor.py	/^def _load_mouse_key():$/;"	f
+_load_mouse_key	mouse_full/keyd_monitor.py	/^def _load_mouse_key():$/;"	f
+_mouse_move	prompt/esc_mousekey.py	/^        def _mouse_move():$/;"	f	member:VirtualMouse.move_hold	file:
+_move	mouse_full/keyd_monitor.py	/^_move = _need(CONFIG, "move")$/;"	v
+_move	prompt/esc_mousekey.py	/^_move =(CONFIG, "MOVE")$/;"	v
+_move_steps	mouse_full/keyd_monitor.py	/^    def _move_steps(self, name):$/;"	m	class:VirtualMouse
+_move_steps	prompt/esc_mousekey.py	/^    def _move_steps(self, name):$/;"	m	class:VirtualMouse
+_move_steps	prompt/vim_keymap.py	/^    def _move_steps(self, name):$/;"	m	class:VirtualMouse
+_need	mouse_click/keyd_monitor.py	/^def _need(mapping, key):$/;"	f
+_need	mouse_full/keyd_monitor.py	/^def _need(mapping, key):$/;"	f
+_need	prompt/esc_mousekey.py	/^def _need(mapping, key): pass$/;"	f
+_parse_line	mouse_click/keyd_monitor.py	/^    def _parse_line(self, lineno, line):$/;"	m	class:YamlLoader
+_parse_line	mouse_full/keyd_monitor.py	/^    def _parse_line(self, lineno, line):$/;"	m	class:YamlLoader
+_parse_line	prompt/vim_keymap.py	/^    def _parse_line(self, lineno, line):$/;"	m	class:YamlLoader
+_reset_done	mouse_full/keyd_monitor.py	/^_reset_done = False$/;"	v
+_reset_lock	mouse_full/keyd_monitor.py	/^_reset_lock = threading.Lock()$/;"	v
+_reset_lock	prompt/disable_tapping.py	/^_reset_lock = threading.Lock()$/;"	v
+_run	mouse_full/keyd_monitor.py	/^    def _run(self):$/;"	m	class:PowerWatchdog
+_scalar	mouse_click/keyd_monitor.py	/^    def _scalar(text):$/;"	m	class:YamlLoader
+_scalar	mouse_full/keyd_monitor.py	/^    def _scalar(text):$/;"	m	class:YamlLoader
+_scroll	mouse_click/keyd_monitor.py	/^_scroll = _need(CONFIG, "scroll")$/;"	v
+_scroll	mouse_full/keyd_monitor.py	/^_scroll = _need(CONFIG, "scroll")$/;"	v
+_sigterm_handler	mouse_full/keyd_monitor.py	/^def _sigterm_handler(signum, frame):$/;"	f
+_strip_comment	mouse_click/keyd_monitor.py	/^    def _strip_comment(text):$/;"	m	class:YamlLoader
+_strip_comment	mouse_full/keyd_monitor.py	/^    def _strip_comment(text):$/;"	m	class:YamlLoader
+`mouse_click`	README.md	/^## `mouse_click`$/;"	s	chapter:How to use ?
+`mouse_click` mode	README.md	/^## `mouse_click` mode$/;"	s	chapter:Mouse mode
+`mouse_full`	README.md	/^## `mouse_full`$/;"	s	chapter:How to use ?
+`mouse_full` mode	README.md	/^## `mouse_full` mode$/;"	s	chapter:Mouse mode
+active_layers	mouse_full/keyd_monitor.py	/^active_layers: set[str] = set()$/;"	v	typeref:typename:set[str]
+active_layers	prompt/caplock_mouselayer.py	/^active_layers = set()$/;"	v
+active_layers	prompt/esc_mousekey.py	/^active_layers = set()$/;"	v
+add_event	mouse_click/keyd_monitor.py	/^    def add_event(self, event: REPEAT_EVENT, delay=0.0):$/;"	m	class:Repeater
+add_event	mouse_full/keyd_monitor.py	/^    def add_event(self, event: REPEAT_EVENT, delay=0.0):$/;"	m	class:Repeater
+add_event	prompt/architect.py	/^    def add_event(self, event: REPEAT_EVENT):$/;"	m	class:Repeater
+arch-desc	docs/architecture.svg	/^  <desc id="arch-desc">$/;"	i
+arch-title	docs/architecture.svg	/^  <title id="arch-title">Mousekey architecture<\/title>$/;"	i
+arrow	docs/architecture.svg	/^            markerWidth="7" markerHeight="7" orient="auto-start-reverse">$/;"	d
+arrow	docs/architecture.svg	/^            markerWidth="7" markerHeight="7" orient="auto-start-reverse">$/;"	i
+arrow	docs/repeater-diagonal.svg	/^            markerWidth="7" markerHeight="7" orient="auto-start-reverse">$/;"	d
+arrow	docs/repeater-diagonal.svg	/^            markerWidth="7" markerHeight="7" orient="auto-start-reverse">$/;"	i
+arrow-purple	docs/repeater-diagonal.svg	/^            markerWidth="7" markerHeight="7" orient="auto-start-reverse">$/;"	d
+arrow-purple	docs/repeater-diagonal.svg	/^            markerWidth="7" markerHeight="7" orient="auto-start-reverse">$/;"	i
+as_session_user	mouse_full/toggle_touchpad_off.sh	/^as_session_user() {$/;"	f
+button_click_down	mouse_full/keyd_monitor.py	/^    def button_click_down(self, name, btn=e.BTN_LEFT):$/;"	m	class:DryRunMouse
+button_click_down	mouse_full/keyd_monitor.py	/^    def button_click_down(self, name, btn=e.BTN_LEFT):$/;"	m	class:VirtualMouse
+button_click_down	prompt/caplock_mouselayer.py	/^    def button_click_down(self, name, btn):$/;"	m	class:VirtualMouse
+button_click_down	prompt/vim_keymap.py	/^    def button_click_down(self, name, btn=e.BTN_LEFT):$/;"	m	class:VirtualMouse
+button_down	mouse_click/keyd_monitor.py	/^    def button_down(self, btn=e.BTN_LEFT):$/;"	m	class:DryRunMouse
+button_down	mouse_click/keyd_monitor.py	/^    def button_down(self, btn=e.BTN_LEFT):$/;"	m	class:VirtualMouse
+button_down	mouse_full/keyd_monitor.py	/^    def button_down(self, name, btn=e.BTN_LEFT, layer=MOUSE_LAYER):$/;"	m	class:DryRunMouse
+button_down	mouse_full/keyd_monitor.py	/^    def button_down(self, name, btn=e.BTN_LEFT, layer=MOUSE_LAYER):$/;"	m	class:VirtualMouse
+button_down	prompt/alt_f1.py	/^    def button_down(self, name, btn=e.BTN_LEFT, layer=MOUSE_LAYER):$/;"	m	class:VirtualMouse
+button_down	prompt/vim_keymap.py	/^    def button_down(self, name, btn=e.BTN_LEFT):$/;"	m	class:VirtualMouse
+button_up	mouse_click/keyd_monitor.py	/^    def button_up(self, btn=e.BTN_LEFT):$/;"	m	class:DryRunMouse
+button_up	mouse_click/keyd_monitor.py	/^    def button_up(self, btn=e.BTN_LEFT):$/;"	m	class:VirtualMouse
+button_up	mouse_full/keyd_monitor.py	/^    def button_up(self, name, btn=e.BTN_LEFT):$/;"	m	class:DryRunMouse
+button_up	mouse_full/keyd_monitor.py	/^    def button_up(self, name, btn=e.BTN_LEFT):$/;"	m	class:VirtualMouse
+button_up	prompt/alt_f1.py	/^    def button_up(self, name, btn=e.BTN_LEFT):$/;"	m	class:VirtualMouse
+caplock_device	test/caplock_light.py	/^def caplock_device():$/;"	f
+capslock	mouse_full/keyd.conf	/^capslock    = layer(L_MOUSE)$/;"	k	section:           = layer(L_BTN_LEFT)
+clock	test/cursor_effect.py	/^clock = pygame.time.Clock()$/;"	v
+close	mouse_click/keyd_monitor.py	/^    def close(self):$/;"	m	class:DryRunMouse
+close	mouse_click/keyd_monitor.py	/^    def close(self):$/;"	m	class:VirtualMouse
+close	mouse_full/keyd_monitor.py	/^    def close(self):$/;"	m	class:DryRunMouse
+close	mouse_full/keyd_monitor.py	/^    def close(self):$/;"	m	class:VirtualMouse
+code	.report/dkb-xinput-proposal.html	/^<section id="code">$/;"	I
+decisions	.report/dkb-xinput-proposal.html	/^<section id="decisions">$/;"	I
+down	mouse_full/keyd.conf	/^down    = layer(L_arrow_down)$/;"	k	section:           = layer(L_BTN_LEFT)
+due	prompt/due_event.py	/^due = [ev for ev in kept$/;"	v
+e	mouse_click/keyd_monitor.py	/^from evdev import UInput, ecodes as e$/;"	x	nameref:unknown:ecodes
+e	mouse_full/keyd_monitor.py	/^from evdev import UInput, ecodes as e$/;"	x	nameref:unknown:ecodes
+e	prompt/alt_f1.py	/^e = {}$/;"	v
+e	prompt/caplock_mouselayer.py	/^e = {}$/;"	v
+e	prompt/esc_mousekey.py	/^from evdev import UInput, ecodes as e$/;"	x	nameref:unknown:ecodes
+e	prompt/vim_keymap.py	/^from evdev import UInput, ecodes as e$/;"	x	nameref:unknown:ecodes
+f1	mouse_click/keyd.conf	/^f1 = layer(L_F1)$/;"	k	section:main
+f1	mouse_full/keyd.conf	/^f1          = layer(L_F_left)$/;"	k	section:           = layer(L_BTN_LEFT)
+f2	mouse_click/keyd.conf	/^f2 = layer(L_F2)$/;"	k	section:main
+f2	mouse_full/keyd.conf	/^f2          = layer(L_F_right)$/;"	k	section:           = layer(L_BTN_LEFT)
+f3	mouse_click/keyd.conf	/^f3 = layer(L_F3)$/;"	k	section:main
+f3	mouse_click/keyd.conf	/^f3 = layer(L_S_F3)$/;"	k	section:shift
+f4	mouse_click/keyd.conf	/^f4 = layer(L_F4)$/;"	k	section:main
+f4	mouse_click/keyd.conf	/^f4 = layer(L_S_F4)$/;"	k	section:shift
+find_touchpad_id	prompt/disable_tapping.py	/^def find_touchpad_id():$/;"	f
+from_name	mouse_full/keyd_monitor.py	/^    def from_name(cls, name):$/;"	m	class:REPEAT_TYPE
+from_name	prompt/architect.py	/^    def from_name(cls, name):$/;"	m	class:REPEAT_TYPE
+get_modifier	mouse_full/keyd_monitor.py	/^    def get_modifier(self): return self._mods$/;"	m	class:DryRunMouse
+get_modifier	mouse_full/keyd_monitor.py	/^    def get_modifier(self): return self._mods$/;"	m	class:VirtualMouse
+get_modifier	prompt/alt_f1.py	/^    def get_modifier(self): pass$/;"	m	class:VirtualMouse
+h	mouse_full/keyd.conf	/^h       = layer(L_left)$/;"	k	section:           = layer(L_BTN_LEFT)
+i	mouse_full/keyd.conf	/^i       = layer(L_scroll_down)$/;"	k	section:           = layer(L_BTN_LEFT)
+ids	mouse_click/keyd.conf	/^[ids]$/;"	s
+ids	mouse_click/reset.conf	/^[ids]$/;"	s
+ids	mouse_full/keyd.conf	/^[ids]$/;"	s
+ids	mouse_full/reset.conf	/^[ids]$/;"	s
+j	mouse_full/keyd.conf	/^j       = layer(L_down)$/;"	k	section:           = layer(L_BTN_LEFT)
+k	mouse_full/keyd.conf	/^k       = layer(L_up)$/;"	k	section:           = layer(L_BTN_LEFT)
+kb-desc	docs/mouse_keys.svg	/^  <desc id="kb-desc">$/;"	i
+kb-title	docs/mouse_keys.svg	/^  <title id="kb-title">mouse_full key map<\/title>$/;"	i
+l	mouse_full/keyd.conf	/^l       = layer(L_right)$/;"	k	section:           = layer(L_BTN_LEFT)
+left	mouse_full/keyd.conf	/^left    = layer(L_arrow_left)$/;"	k	section:           = layer(L_BTN_LEFT)
+load	mouse_click/keyd_monitor.py	/^    def load(self):$/;"	m	class:YamlLoader
+load	mouse_full/keyd_monitor.py	/^    def load(self):$/;"	m	class:YamlLoader
+main	LED_toggle/caplock_led_off.cpp	/^int main() {$/;"	f	typeref:typename:int
+main	LED_toggle/caplock_led_on.cpp	/^int main() {$/;"	f	typeref:typename:int
+main	mouse_click/keyd.conf	/^[main]$/;"	s
+main	mouse_click/keyd_monitor.py	/^def main():$/;"	f
+main	mouse_click/reset.conf	/^[main]/;"	s
+main	mouse_full/caplock_led_off.cpp	/^int main() {$/;"	f	typeref:typename:int
+main	mouse_full/caplock_led_on.cpp	/^int main() {$/;"	f	typeref:typename:int
+main	mouse_full/keyd.conf	/^[main]$/;"	s
+main	mouse_full/keyd_monitor.py	/^def main():$/;"	f
+main	mouse_full/reset.conf	/^[main]/;"	s
+mechanism	.report/dkb-xinput-proposal.html	/^<section id="mechanism">$/;"	I
+mouse_key_release	mouse_full/keyd_monitor.py	/^    def mouse_key_release(self):$/;"	m	class:DryRunMouse
+mouse_key_release	mouse_full/keyd_monitor.py	/^    def mouse_key_release(self):$/;"	m	class:VirtualMouse
+mouse_key_release	prompt/caplock_mouselayer.py	/^    def mouse_key_release(self):$/;"	m	class:VirtualMouse
+mouse_key_release	prompt/esc_mousekey.py	/^    def mouse_key_release(self):$/;"	m	class:VirtualMouse
+move	mouse_full/keyd_monitor.py	/^    def move(self, dx, dy):$/;"	m	class:DryRunMouse
+move	mouse_full/keyd_monitor.py	/^    def move(self, dx, dy):$/;"	m	class:VirtualMouse
+move	prompt/architect.py	/^    def move(self, dx, dy): pass$/;"	m	class:VirtualMouse
+move_hold	mouse_full/keyd_monitor.py	/^    def move_hold(self, name):$/;"	m	class:DryRunMouse
+move_hold	mouse_full/keyd_monitor.py	/^    def move_hold(self, name):$/;"	m	class:VirtualMouse
+move_hold	prompt/architect.py	/^    def move_hold(self, name, dx, dy):$/;"	m	class:VirtualMouse
+move_hold	prompt/esc_mousekey.py	/^    def move_hold(self, name): #$/;"	m	class:VirtualMouse
+move_hold	prompt/vim_keymap.py	/^    def move_hold(self, name):$/;"	m	class:VirtualMouse
+move_release	mouse_full/keyd_monitor.py	/^    def move_release(self, name):$/;"	m	class:DryRunMouse
+move_release	mouse_full/keyd_monitor.py	/^    def move_release(self, name):$/;"	m	class:VirtualMouse
+move_release	prompt/architect.py	/^    def move_release(self, name):$/;"	m	class:VirtualMouse
+move_release	prompt/vim_keymap.py	/^    def move_release(self, name):$/;"	m	class:VirtualMouse
+move_release_all	mouse_full/keyd_monitor.py	/^    def move_release_all(self):$/;"	m	class:DryRunMouse
+move_release_all	mouse_full/keyd_monitor.py	/^    def move_release_all(self):$/;"	m	class:VirtualMouse
+mx	test/cursor_effect.py	/^    mx, my = pygame.mouse.get_pos()$/;"	v
+my	test/cursor_effect.py	/^    mx, my = pygame.mouse.get_pos()$/;"	v
+nsc43a795f0101	docs/mouse_keys.svg	/^     viewBox="0 0 800 570" role="img" aria-labelledby="kb-title kb-desc">$/;"	n	uri:http://www.w3.org/2000/svg
+nscdd2f13e0101	docs/architecture.svg	/^     viewBox="0 0 980 240" role="img" aria-labelledby="arch-title arch-desc">$/;"	n	uri:http://www.w3.org/2000/svg
+nse042d57f0101	docs/repeater-diagonal.svg	/^     viewBox="0 0 980 370" role="img" aria-labelledby="rep-title rep-desc">$/;"	n	uri:http://www.w3.org/2000/svg
+o	mouse_full/keyd.conf	/^o       = layer(L_scroll_up)$/;"	k	section:           = layer(L_BTN_LEFT)
+old-new	.report/dkb-xinput-proposal.html	/^<section id="old-new">$/;"	I
+on_layer_enter	mouse_click/keyd_monitor.py	/^def on_layer_enter(mouse, name):$/;"	f
+on_layer_enter	mouse_full/keyd_monitor.py	/^def on_layer_enter(mouse: VirtualMouse, name):$/;"	f
+on_layer_enter	prompt/alt_f1.py	/^def on_layer_enter(mouse: VirtualMouse, name):$/;"	f
+on_layer_enter	prompt/caplock_mouselayer.py	/^def on_layer_enter(mouse, name):$/;"	f
+on_layer_enter	prompt/esc_mousekey.py	/^def on_layer_enter(mouse : VirtualMouse, name):$/;"	f
+on_layer_enter	prompt/vim_keymap.py	/^def on_layer_enter(mouse : VirtualMouse, name):$/;"	f
+on_layer_exit	mouse_click/keyd_monitor.py	/^def on_layer_exit(mouse, name):$/;"	f
+on_layer_exit	mouse_full/keyd_monitor.py	/^def on_layer_exit(mouse: VirtualMouse, name):$/;"	f
+on_layer_exit	prompt/alt_f1.py	/^def on_layer_exit(mouse: VirtualMouse, name): pass$/;"	f
+on_layer_exit	prompt/caplock_mouselayer.py	/^def on_layer_exit(mouse, name): pass$/;"	f
+on_layer_exit	prompt/esc_mousekey.py	/^def on_layer_exit(mouse: VirtualMouse, name):$/;"	f
+p	mouse_full/keyd.conf	/^p       = layer(L_scroll_right)$/;"	k	section:           = layer(L_BTN_LEFT)
+parse_line	mouse_click/keyd_monitor.py	/^def parse_line(line):$/;"	f
+parse_line	mouse_full/keyd_monitor.py	/^def parse_line(line):$/;"	f
+parse_power_line	mouse_full/keyd_monitor.py	/^    def parse_power_line(line, pending):$/;"	m	class:PowerWatchdog
+particles	test/cursor_effect.py	/^particles = []$/;"	v
+release_mouse_layer	mouse_full/keyd_monitor.py	/^    def release_mouse_layer(self):$/;"	m	class:DryRunMouse
+release_mouse_layer	mouse_full/keyd_monitor.py	/^    def release_mouse_layer(self):$/;"	m	class:VirtualMouse
+release_mouse_layer	prompt/caplock_mouselayer.py	/^    def release_mouse_layer(self):$/;"	m	class:VirtualMouse
+rep-desc	docs/repeater-diagonal.svg	/^  <desc id="rep-desc">$/;"	i
+rep-title	docs/repeater-diagonal.svg	/^  <title id="rep-title">Diagonal pointer movement through one repeater<\/title>$/;"	i
+repeat	prompt/architect.py	/^        def repeat():$/;"	f	member:VirtualMouse.move_hold	file:
+repeat	prompt/architect.py	/^        def repeat():$/;"	f	member:VirtualMouse.scroll_hold	file:
+reset_keyd_config	mouse_full/keyd_monitor.py	/^def reset_keyd_config():$/;"	f
+reset_keyd_config	prompt/disable_tapping.py	/^def reset_keyd_config():$/;"	f
+reset_keyd_layers	mouse_click/keyd_monitor.py	/^    def reset_keyd_layers(self):$/;"	m	class:DryRunMouse
+reset_keyd_layers	mouse_click/keyd_monitor.py	/^    def reset_keyd_layers(self):$/;"	m	class:VirtualMouse
+reset_keyd_layers	mouse_full/keyd_monitor.py	/^    def reset_keyd_layers(self):$/;"	m	class:DryRunMouse
+reset_keyd_layers	mouse_full/keyd_monitor.py	/^    def reset_keyd_layers(self):$/;"	m	class:VirtualMouse
+right	mouse_full/keyd.conf	/^right   = layer(L_arrow_right)$/;"	k	section:           = layer(L_BTN_LEFT)
+run	mouse_click/keyd_monitor.py	/^def run(source, mouse):$/;"	f
+run	mouse_full/keyd_monitor.py	/^def run(source, mouse: VirtualMouse):$/;"	f
+run	prompt/alt_f1.py	/^def run(source, mouse : VirtualMouse):$/;"	f
+run	prompt/caplock_mouselayer.py	/^def run(source, mouse : VirtualMouse):$/;"	f
+run	prompt/destroy.py	/^def run(source, mouse):$/;"	f
+run	prompt/disable_tapping.py	/^def run(source, mouse: VirtualMouse):$/;"	f
+running	test/cursor_effect.py	/^            running = False$/;"	v
+running	test/cursor_effect.py	/^running = True$/;"	v
+screen	test/cursor_effect.py	/^screen = pygame.display.set_mode((800, 600))$/;"	v
+scroll	mouse_click/keyd_monitor.py	/^    def scroll(self, amount, horizontal=False):$/;"	m	class:DryRunMouse
+scroll	mouse_click/keyd_monitor.py	/^    def scroll(self, amount, horizontal=False):$/;"	m	class:VirtualMouse
+scroll	mouse_full/keyd_monitor.py	/^    def scroll(self, amount, horizontal=False):$/;"	m	class:DryRunMouse
+scroll	mouse_full/keyd_monitor.py	/^    def scroll(self, amount, horizontal=False):$/;"	m	class:VirtualMouse
+scroll	prompt/architect.py	/^    def scroll(self, amount, horizontal=False): pass$/;"	m	class:VirtualMouse
+scroll_hold	mouse_click/keyd_monitor.py	/^    def scroll_hold(self, amount, horizontal=False):$/;"	m	class:DryRunMouse
+scroll_hold	mouse_click/keyd_monitor.py	/^    def scroll_hold(self, amount, horizontal=False):$/;"	m	class:VirtualMouse
+scroll_hold	mouse_full/keyd_monitor.py	/^    def scroll_hold(self, amount, horizontal=False, name=None):$/;"	m	class:DryRunMouse
+scroll_hold	mouse_full/keyd_monitor.py	/^    def scroll_hold(self, amount, horizontal=False, name=None):$/;"	m	class:VirtualMouse
+scroll_hold	prompt/architect.py	/^    def scroll_hold(self, amount, horizontal=False):$/;"	m	class:VirtualMouse
+scroll_hold	prompt/vim_keymap.py	/^    def scroll_hold(self, amount, horizontal=False):$/;"	m	class:VirtualMouse
+scroll_release	mouse_click/keyd_monitor.py	/^    def scroll_release(self):$/;"	m	class:DryRunMouse
+scroll_release	mouse_click/keyd_monitor.py	/^    def scroll_release(self):$/;"	m	class:VirtualMouse
+scroll_release	mouse_full/keyd_monitor.py	/^    def scroll_release(self, name=None):$/;"	m	class:DryRunMouse
+scroll_release	mouse_full/keyd_monitor.py	/^    def scroll_release(self, name=None):$/;"	m	class:VirtualMouse
+scroll_release	prompt/architect.py	/^    def scroll_release(self):$/;"	m	class:VirtualMouse
+session-context	.report/dkb-xinput-proposal.html	/^<section id="session-context">$/;"	I
+setCapsLockLED	LED_toggle/caplock_led_off.cpp	/^bool setCapsLockLED(bool state) {$/;"	f	typeref:typename:bool
+setCapsLockLED	LED_toggle/caplock_led_on.cpp	/^bool setCapsLockLED(bool state) {$/;"	f	typeref:typename:bool
+setCapsLockLED	mouse_full/caplock_led_off.cpp	/^bool setCapsLockLED(bool state) {$/;"	f	typeref:typename:bool
+setCapsLockLED	mouse_full/caplock_led_on.cpp	/^bool setCapsLockLED(bool state) {$/;"	f	typeref:typename:bool
+set_modifier	mouse_full/keyd_monitor.py	/^    def set_modifier(self, name, active):$/;"	m	class:DryRunMouse
+set_modifier	mouse_full/keyd_monitor.py	/^    def set_modifier(self, name, active):$/;"	m	class:VirtualMouse
+set_modifier	prompt/alt_f1.py	/^    def set_modifier(self): pass$/;"	m	class:VirtualMouse
+set_modifier	prompt/esc_mousekey.py	/^    def set_modifier(self, name, active):$/;"	m	class:VirtualMouse
+set_tapping	mouse_full/keyd_monitor.py	/^def set_tapping(state):$/;"	f
+set_tapping	prompt/disable_tapping.py	/^def set_tapping(state):$/;"	f
+shift	mouse_click/keyd.conf	/^[shift]$/;"	s
+shutdown	mouse_click/keyd_monitor.py	/^    def shutdown(self):$/;"	m	class:Repeater
+shutdown	mouse_full/keyd_monitor.py	/^    def shutdown(self):$/;"	m	class:PowerWatchdog
+shutdown	mouse_full/keyd_monitor.py	/^    def shutdown(self):$/;"	m	class:Repeater
+start	mouse_click/keyd_monitor.py	/^    def start(self):$/;"	m	class:Repeater
+start	mouse_full/keyd_monitor.py	/^    def start(self):$/;"	m	class:PowerWatchdog
+start	mouse_full/keyd_monitor.py	/^    def start(self):$/;"	m	class:Repeater
+start	prompt/architect.py	/^    def start(self): self.thread.start()$/;"	m	class:Repeater
+start_at	mouse_click/keyd_monitor.py	/^    start_at: float = 0.0$/;"	v	class:REPEAT_EVENT	typeref:typename:float
+start_at	mouse_full/keyd_monitor.py	/^    start_at: float = 0.0$/;"	v	class:REPEAT_EVENT	typeref:typename:float
+start_at	prompt/due_event.py	/^start_at = time.monotonic() + delay$/;"	v
+syn	prompt/architect.py	/^    def syn(self): pass$/;"	m	class:UInput
+test01	test/caplock_light.py	/^def test01():$/;"	f
+thread_callback	mouse_click/keyd_monitor.py	/^    def thread_callback(self):$/;"	m	class:Repeater
+thread_callback	mouse_full/keyd_monitor.py	/^    def thread_callback(self):$/;"	m	class:Repeater
+thread_callback	prompt/architect.py	/^    def thread_callback(self):$/;"	m	class:Repeater
+tick	mouse_click/keyd_monitor.py	/^    def tick(self):$/;"	m	class:Repeater
+tick	mouse_full/keyd_monitor.py	/^    def tick(self):$/;"	m	class:Repeater
+tldr	.report/dkb-xinput-proposal.html	/^<section id="tldr">$/;"	I
+toggle	prompt/caplock_mouselayer.py	/^    def toggle():$/;"	f	function:toggle_caplock_led	file:
+toggle_caplock_led	mouse_full/keyd_monitor.py	/^def toggle_caplock_led(state):$/;"	f
+toggle_caplock_led	prompt/caplock_mouselayer.py	/^def toggle_caplock_led(state):$/;"	f
+toggle_device	test/caplock_light.py	/^def toggle_device(devices):$/;"	f
+touchpad_id	mouse_full/toggle_touchpad_off.sh	/^touchpad_id() {$/;"	f
+touchpad_id	mouse_full/toggle_touchpad_on.sh	/^touchpad_id() {$/;"	f
+tradeoffs	.report/dkb-xinput-proposal.html	/^<section id="tradeoffs">$/;"	I
+u	mouse_full/keyd.conf	/^u       = layer(L_scroll_left)$/;"	k	section:           = layer(L_BTN_LEFT)
+up	mouse_full/keyd.conf	/^up      = layer(L_arrow_up)$/;"	k	section:           = layer(L_BTN_LEFT)
+verify	.report/dkb-xinput-proposal.html	/^<section id="verify">$/;"	I
+xdev_id	mouse_full/keyd_monitor.sh	/^xdev_id() {$/;"	f
+—Already applied this session (for reference)	.report/dkb-xinput-proposal.html	/^  <h2><span class="num">—<\/span>Already applied this session (for reference)<\/h2>$/;"	i
+—Decision summary	.report/dkb-xinput-proposal.html	/^  <h2><span class="num">—<\/span>Decision summary<\/h2>$/;"	i

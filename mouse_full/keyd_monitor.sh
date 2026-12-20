@@ -105,6 +105,12 @@ if [ "$DKB" = "on" ]; then
     fi
 fi
 
+# Touchpad tap-to-click helpers: the monitor runs toggle_touchpad_off.sh when
+# the listener starts and toggle_touchpad_on.sh on reset (see keyd_monitor.py:
+# set_tapping / reset_keyd_config). Mark them executable now and stage them
+# next to the deployed monitor below.
+chmod +x ./toggle_touchpad_on.sh ./toggle_touchpad_off.sh
+
 sudo chmod +x ./keyd_monitor.py
 sudo cp ./keyd_monitor.py /usr/local/bin/keyd_monitor.py
 # The monitor resolves bin/{on,off} next to its own file.
