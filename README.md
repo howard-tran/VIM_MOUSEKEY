@@ -49,6 +49,12 @@ Keyboard layout
 ```sh
 sudo ./mouse_full/keyd_monitor.sh
 sudo ./mouse_full/keyd_monitor.sh --DKB=on    # + disable the built-in keyboard
+
+# Disable the built in touchpad tapping
+./toggle_touchpad_off.sh
+
+# Enable the touchpad again
+./toggle_touchpad_on.sh
 ```
 
 Everything from `mouse_click`, plus pointer movement: `Alt+CapsLock` TOGGLES the mouse mode (no holding) on the vim and arrow keys, and the capslock LED shows the state.
@@ -98,43 +104,14 @@ Click and scroll on the Function keys; pointer movement stays on your trackpad.
   + <img src="./docs/image.png" width=600>
   <!-- + ![alt text](./docs/image.png) -->
 
-## (OPTIONAL) Setup: disable laptop keyboard while `mouse_mode` one
+## (OPTIONAL) Setup: disable touchpad tapping
 
-I prefer using external keyboard putting on a laptop. So how to disable the keyboard while on the mouse mode ?
-
-Keyd layer in low level system
-```
-keyboard > evdev > keyd > libinput > X server > desktop
-```
-
-+ If you exclude your device in keyd conf the device goes back to the normal desktop input path — the X server sees the raw device again and `xinput` can toggle it per-device.
-+ If you have a keyd conf with `[ids] *` like `reset.conf` keyd will grasp that keyboard with EVIOCGRAB, the X server never sees it as a slave device, and `xinput` has nothing to disable.
-
-From that mechanism i can implement a cool toggle strategy, to disable the laptop keyboard while `mouse_mode` is on.
-1. Exclude the laptop keyboard in the **installed** `keyd.conf` so keyd releases its grab.
-2. `xinput disable` the built-in device — the X server drops its events before any app sees them.
-
-`keyd.conf`
-```conf
-[ids]
-
-*
-
--0001:0001
-
-[main]
-
-```
-
-The `0001:0001` always a built in laptop keyboard on nearly all linux system. The exclusion must be installed (and keyd restarted) first: while keyd holds the grab the X server does not see the device.
-
-The manual toggle, once keyd excludes the device:
+We have F1/F2 so don't need tapping anymore.
 
 ```sh
-xinput disable "$(xinput list --id "AT Translated Set 2 keyboard")"
+./mouse_full/toggle_touchpad_off.sh
 ```
-
-### Updated: CLI supported!
+## (OPTIONAL) Setup: disable laptop keyboard while `mouse_mode` one
 
 ```sh
 ./mouse_full/keyd_monitor.sh --DKB=on
@@ -226,6 +203,41 @@ Repeat behaviour (scroll, and pointer movement in `mouse_full`) is driven by `Re
 An example of a repeater move the mouse diagonally.
 
 ![Diagonal movement through one repeater: two DOWN events share a queue, each tick emits REL_X and REL_Y with one SYN, and an UP drops only its own direction](docs/repeater-diagonal.svg)
+
+## Keyboard toggle
+
+I prefer using external keyboard putting on a laptop. So how to disable the keyboard while on the mouse mode ?
+
+Keyd layer in low level system
+
+![The keyboard input path: keyboard → evdev → keyd → libinput → X server → desktop. With [ids] * keyd grasps the device with EVIOCGRAB and the X server never sees the raw keyboard; excluding it (-0001:0001) releases the grab, raw events bypass keyd and xinput disable drops the device at the X server](docs/input-stack.svg)
+
++ If you exclude your device in keyd conf the device goes back to the normal desktop input path — the X server sees the raw device again and `xinput` can toggle it per-device.
++ If you have a keyd conf with `[ids] *` like `reset.conf` keyd will grasp that keyboard with EVIOCGRAB, the X server never sees it as a slave device, and `xinput` has nothing to disable.
+
+From that mechanism i can implement a cool toggle strategy, to disable the laptop keyboard while `mouse_mode` is on.
+1. Exclude the laptop keyboard in the **installed** `keyd.conf` so keyd releases its grab.
+2. `xinput disable` the built-in device — the X server drops its events before any app sees them.
+
+`keyd.conf`
+```conf
+[ids]
+
+*
+
+-0001:0001
+
+[main]
+
+```
+
+The `0001:0001` always a built in laptop keyboard on nearly all linux system. The exclusion must be installed (and keyd restarted) first then while keyd grab other devices excluding the laptop keyboard the X server can dsiable this device.
+
+The manual toggle, once keyd excludes the device:
+
+```sh
+xinput disable "$(xinput list --id "AT Translated Set 2 keyboard")"
+```
 
 # Mouse mode
 

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="252"
+     viewBox="0 0 980 252" role="img" aria-labelledby="stack-title stack-desc">
+  <title id="stack-title">Keyboard input stack with keyd grab and xinput toggle</title>
+  <desc id="stack-desc">
+    Events flow keyboard, evdev, keyd, libinput, X server, desktop. With "[ids] *"
+    keyd grasps the keyboard with EVIOCGRAB, so the X server never sees the raw
+    device and xinput has nothing to disable. When keyd.conf excludes the device
+    (-0001:0001), its events bypass keyd on the normal path, the X server sees the
+    raw device again, and xinput disable drops it before any app sees it.
+  </desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#0969da"/>
+    </marker>
+    <style>
+      .box    { fill:#f6f8fa; stroke:#8c959f; stroke-width:1.5; }
+      .title  { font-family:Helvetica,Arial,sans-serif;
+                font-size:15px; font-weight:600; fill:#1f2328; }
+      .sub    { font-family:Helvetica,Arial,sans-serif;
+                font-size:12px; fill:#59636e; }
+      .flow   { fill:none; stroke:#0969da; stroke-width:1.8; }
+      .bypass { fill:none; stroke:#0969da; stroke-width:1.5; stroke-dasharray:5 4; }
+      .grab   { fill:none; stroke:#8250df; stroke-width:1.5; stroke-dasharray:5 4; }
+      .cut    { fill:none; stroke:#cf222e; stroke-width:1.5; stroke-dasharray:5 4; }
+      .note   { font-family:Helvetica,Arial,sans-serif;
+                font-size:12px; fill:#8250df; }
+      .notecut{ font-family:Helvetica,Arial,sans-serif;
+                font-size:12px; fill:#cf222e; }
+      .noteb  { font-family:Helvetica,Arial,sans-serif;
+                font-size:12px; fill:#59636e; }
+    </style>
+  </defs>
+
+  <!-- top annotations -->
+  <text class="note" x="412" y="36" text-anchor="middle">[ids] * → keyd grasps the device (EVIOCGRAB)</text>
+  <text class="note" x="412" y="54" text-anchor="middle">X never sees the raw keyboard → nothing to disable</text>
+  <text class="notecut" x="724" y="36" text-anchor="middle">device excluded → X sees the raw keyboard</text>
+  <text class="notecut" x="724" y="54" text-anchor="middle">xinput disable drops it here, before any app</text>
+
+  <!-- halos: grabbed keyd, toggleable X server -->
+  <rect class="grab" x="339" y="72" width="146" height="92" rx="10"/>
+  <rect class="cut"  x="651" y="72" width="146" height="92" rx="10"/>
+
+  <!-- chain -->
+  <rect class="box" x="35"  y="80" width="130" height="76" rx="8"/>
+  <text class="title" x="100" y="106" text-anchor="middle">keyboard</text>
+  <text class="sub"   x="100" y="126" text-anchor="middle">physical device</text>
+
+  <rect class="box" x="191" y="80" width="130" height="76" rx="8"/>
+  <text class="title" x="256" y="106" text-anchor="middle">evdev</text>
+  <text class="sub"   x="256" y="126" text-anchor="middle">/dev/input/event*</text>
+
+  <rect class="box" x="347" y="80" width="130" height="76" rx="8"/>
+  <text class="title" x="412" y="106" text-anchor="middle">keyd</text>
+  <text class="sub"   x="412" y="126" text-anchor="middle">virtual keyboard</text>
+
+  <rect class="box" x="503" y="80" width="130" height="76" rx="8"/>
+  <text class="title" x="568" y="106" text-anchor="middle">libinput</text>
+  <text class="sub"   x="568" y="126" text-anchor="middle">sees it as a keyboard</text>
+
+  <rect class="box" x="659" y="80" width="130" height="76" rx="8"/>
+  <text class="title" x="724" y="106" text-anchor="middle">X server</text>
+  <text class="sub"   x="724" y="126" text-anchor="middle">xinput slaves</text>
+
+  <rect class="box" x="815" y="80" width="130" height="76" rx="8"/>
+  <text class="title" x="880" y="106" text-anchor="middle">desktop</text>
+  <text class="sub"   x="880" y="126" text-anchor="middle">apps, KDE Plasma</text>
+
+  <!-- forward flow -->
+  <line class="flow" x1="168" y1="118" x2="188" y2="118" marker-end="url(#arrow)"/>
+  <line class="flow" x1="324" y1="118" x2="344" y2="118" marker-end="url(#arrow)"/>
+  <line class="flow" x1="480" y1="118" x2="500" y2="118" marker-end="url(#arrow)"/>
+  <line class="flow" x1="636" y1="118" x2="656" y2="118" marker-end="url(#arrow)"/>
+  <line class="flow" x1="792" y1="118" x2="812" y2="118" marker-end="url(#arrow)"/>
+
+  <!-- bypass: excluded device keeps its normal path -->
+  <path class="bypass" d="M256,156 V212 H568 V164" marker-end="url(#arrow)"/>
+  <text class="noteb" x="412" y="236" text-anchor="middle">-0001:0001 in [ids]: keyd releases the grab, raw events bypass keyd</text>
+</svg>
