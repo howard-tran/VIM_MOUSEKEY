@@ -530,7 +530,8 @@ class PowerWatchdog:
         # wedge when suspend hits), so the guarantee never rides on the
         # EOF -> run()'s finally chain. Idempotent: the chain still runs
         # the rest (release, repeaters, LED) and its reset call no-ops.
-        reset_keyd_config()
+        
+        # reset_keyd_config()
         try:
             self.on_power_down()
         except OSError:                 # keyd listen already dead: still out
@@ -1335,7 +1336,7 @@ def main():
         # (UInput permission failure, SIGTERM before the stream loop, a
         # wedged main thread the watchdog reset already covered).
         # Idempotent: no-op when the watchdog or run() reset it first.
-        reset_keyd_config()
+        # reset_keyd_config()
         toggle_caplock_led(False)
         # Distinguish "we stopped it" from "keyd listen died on its own".
         if proc.poll() is None:

@@ -47,13 +47,16 @@ Keyboard layout
 ![](./docs/mouse_keys.svg)
 
 ```sh
+# Default keyd hook
+sudo ./mouse_full/setup_keyd_hook.sh
+
 sudo ./mouse_full/keyd_monitor.sh
 sudo ./mouse_full/keyd_monitor.sh --DKB=on    # + disable the built-in keyboard
 
-# Disable the built in touchpad tapping
+# (Optional) Disable the built in touchpad tapping
 ./toggle_touchpad_off.sh
 
-# Enable the touchpad again
+# (Optional) Enable the touchpad again
 ./toggle_touchpad_on.sh
 ```
 
@@ -103,6 +106,17 @@ Click and scroll on the Function keys; pointer movement stays on your trackpad.
 + Disable adaptive acceleration profile
   + <img src="./docs/image.png" width=600>
   <!-- + ![alt text](./docs/image.png) -->
+
+## Setup keyd reset hook
+
+Setup the hook to restart keyd config on sleep and restart
+```sh
+sudo ./mouse_full/setup_keyd_hook.sh
+```
+
+The default python listener will reset the keyd conf by itself. However if the program somehow do not end gracefully then we implement another safety layer on top.
+
+Messing with keyd is actually quite scary you know, in this project if the python listener is not running then the keyboard will not work properly. Keyd grasps all the device so any keyboard you plugin into your computer won't work properly even if you on the CLI mode without the desktop!. Only way to reset keyd in this case is booting to another linux distro through USB. So another safety layer is a must for less technical person.
 
 ## (OPTIONAL) Setup: disable touchpad tapping
 
