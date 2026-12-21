@@ -2,11 +2,12 @@
      viewBox="0 0 800 570" role="img" aria-labelledby="kb-title kb-desc">
   <title id="kb-title">mouse_full key map</title>
   <desc id="kb-desc">
-    Keyboard diagram with the mouse_full bindings highlighted: Alt+CapsLock
-    toggles the mouse mode and the capslock LED mirrors it (CapsLock alone
-    is inert); backslash toggles a held left button, left bracket is the
-    left button, right bracket the right button; Alt+F1 arms F1/F2 as
-    momentary left/right clicks; h l k j and the arrow keys move the
+    Keyboard diagram with the mouse_full bindings highlighted: Alt+Esc
+    toggles the mouse mode and the capslock LED mirrors it; Esc alone still
+    types a real ESC, CapsLock is disabled (mapped to an empty layer);
+    backslash toggles a held left button, left bracket is the
+    left button, right bracket the right button; the F1/F2 click-arm is on
+    by default and Alt+F1 toggles it; h l k j and the arrow keys move the
     pointer (k up, j down); u i o p scroll left down up right; Shift and
     Ctrl pick the fast and fastest step. With the modes off those keys
     type themselves and the arrows navigate normally.
@@ -35,17 +36,19 @@
     </style>
   </defs>
 
-  <!-- function row: F1/F2 become mouse buttons once Alt+F1 arms them -->
+  <!-- function row: Esc carries the mouse-mode toggle; F1/F2 are mouse
+       buttons while the (default-on) click-arm is armed -->
   <g>
-    <rect class="cap" x="20"  y="20" width="44" height="44" rx="6"/><text class="wide" x="30" y="48">Esc</text>
+    <rect class="toggle" x="20"  y="20" width="44" height="44" rx="6"/><text class="k" x="42" y="45">Esc</text><text class="gs" x="42" y="59">toggle</text>
+    <circle class="led" cx="57" cy="28" r="3.5"/>
     <rect class="btn" x="80"  y="20" width="44" height="44" rx="6"/>
-    <text class="k" x="102" y="42">F1</text><text class="gs" x="102" y="58">L&#183;arm</text>
+    <text class="k" x="102" y="42">F1</text><text class="gs" x="102" y="58">L</text>
     <rect class="btn" x="130" y="20" width="44" height="44" rx="6"/>
     <text class="k" x="152" y="42">F2</text><text class="gs" x="152" y="58">R</text>
     <rect class="cap" x="180" y="20" width="44" height="44" rx="6"/><text class="wide" x="190" y="48">F3</text>
     <rect class="cap" x="230" y="20" width="44" height="44" rx="6"/><text class="wide" x="240" y="48">F4</text>
     <rect class="cap" x="280" y="20" width="44" height="44" rx="6"/><text class="wide" x="290" y="48">F5</text>
-    <text class="gs" x="360" y="48" text-anchor="start">Alt+F1 arms &#8226; then F1/F2 = left/right click</text>
+    <text class="gs" x="360" y="48" text-anchor="start">click-arm on by default &#8226; F1/F2 = left/right click &#8226; Alt+F1 toggles</text>
   </g>
 
   <!-- row 1: number row -->
@@ -89,11 +92,11 @@
     <text class="k" x="664" y="150">]</text><text class="gs" x="664" y="166">R</text>
   </g>
 
-  <!-- row 3: home row, CapsLock toggle + movement cluster h j k l, \ sticky hold -->
+  <!-- row 3: home row, CapsLock disabled, movement cluster h j k l, \ sticky hold -->
   <g>
-    <rect class="toggle" x="20" y="182" width="84" height="44" rx="6"/>
-    <text class="k" x="62" y="208">CapsLock</text>
-    <circle class="led" cx="94" cy="194" r="4"/>
+    <rect class="cap" x="20" y="182" width="84" height="44" rx="6"/>
+    <text class="g" x="62" y="203" fill="#59636e">CapsLock</text>
+    <text class="gs" x="62" y="217">off</text>
     <rect class="cap" x="110" y="182" width="44" height="44" rx="6"/><text class="k" x="132" y="210">a</text>
     <rect class="cap" x="160" y="182" width="44" height="44" rx="6"/><text class="k" x="182" y="210">s</text>
     <rect class="cap" x="210" y="182" width="44" height="44" rx="6"/><text class="k" x="232" y="210">d</text>
@@ -150,16 +153,16 @@
   </g>
 
   <!-- annotation: capslock LED -->
-  <text class="gs" x="20" y="366" text-anchor="start" font-size="11" fill="#bf8700">LED dot = mouse mode on (the physical capslock light follows)</text>
+  <text class="gs" x="20" y="366" text-anchor="start" font-size="11" fill="#bf8700">LED dot on Esc = mouse mode on (the physical capslock light follows)</text>
 
   <!-- legend -->
   <g transform="translate(20, 388)">
     <rect class="toggle" x="0" y="0" width="16" height="16" rx="3"/>
-    <text class="lg" x="24" y="13">Alt / AltGr + CapsLock &#8211; toggle mouse mode (CapsLock alone inert; capslock LED shows the mode)</text>
+    <text class="lg" x="24" y="13">Alt / AltGr + Esc &#8211; toggle mouse mode (Esc alone still types ESC; CapsLock disabled; capslock LED shows the mode)</text>
     <rect class="btn" x="0" y="24" width="16" height="16" rx="3"/>
     <text class="lg" x="24" y="37">\ &#8211; toggle a held left button &#183; [ &#8211; left click / drag &#183; ] &#8211; right click / drag</text>
     <rect class="btn" x="0" y="48" width="16" height="16" rx="3"/>
-    <text class="lg" x="24" y="61">Alt+F1 arms click mode &#8211; then F1 / F2 &#8211; momentary left / right button (unarmed: type F1 / F2)</text>
+    <text class="lg" x="24" y="61">click-arm ON by default &#8211; F1 / F2 &#8211; momentary left / right button (Alt+F1 toggles; disarmed: type F1 / F2)</text>
     <rect class="move" x="0" y="72" width="16" height="16" rx="3"/>
     <text class="lg" x="24" y="85">h j k l + arrows &#8211; move the pointer (k up, j down), repeats while held</text>
     <rect class="scroll" x="0" y="96" width="16" height="16" rx="3"/>

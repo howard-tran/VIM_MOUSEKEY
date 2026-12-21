@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
-keyd_monitor.py -- Alt+CapsLock-TOGGLE mouse layer with full capslock LED
+keyd_monitor.py -- Alt+Esc-TOGGLE mouse layer with full capslock LED
 support (prompt/caplock_mouselayer.py), driving a uinput virtual mouse.
 
 The mouse modifier is not held, it is TOGGLED -- and the toggle is gated
-on Alt/AltGr, so a stray CapsLock press never switches modes:
+on Alt/AltGr, so Esc keeps working as a normal key:
 
-    press Alt+CapsLock -> mouse mode ON   (capslock LED on)
-    press Alt+CapsLock -> mouse mode OFF  (capslock LED off, everything released)
-    CapsLock alone     -> does nothing (still swallowed: no caps-locking)
+    press Alt+Esc  -> mouse mode ON   (capslock LED on)
+    press Alt+Esc  -> mouse mode OFF  (capslock LED off, everything released)
+    Esc alone      -> types a real ESC (re-emitted, even in mouse mode)
+    CapsLock       -> disabled entirely (empty L_CAPSLOCK layer)
 
 `keyd listen` streams layer changes from the keyd daemon (one line each,
 from keyd/src/daemon.c on_layer_change):
@@ -18,17 +19,19 @@ from keyd/src/daemon.c on_layer_change):
     /NAME   layout layer switched (current layout also sent at startup)
 
 The toggle lives in the MONITOR, not in keyd: keyd.conf keeps
-`capslock = layer(L_MOUSE)` (a hold layer) and the listener converts its
+`esc = layer(L_MOUSE)` (a hold layer) and the listener converts its
 events into Alt-gated toggle semantics (the modifier layers arrive as
 plain `+alt` / `+altgr` listen lines tracked in VirtualMouse._mods):
 
     +L_MOUSE while alt/altgr down -> if already toggled on: turn OFF
                  (release everything, LED off, drop the MOUSE modifier);
                  else turn ON (LED on, set the MOUSE modifier)
-    +L_MOUSE without alt          -> ignored (CapsLock alone stays inert)
-    -L_MOUSE  -> swallowed either way: the mode outlives the physical keys
+    +L_MOUSE without alt          -> synthetic ESC press: bare Esc types
+    -L_MOUSE while alt down       -> swallowed (the mode outlives the
+                 physical keys; a pending synthetic ESC is flushed first)
+    -L_MOUSE without alt          -> synthetic ESC release
 
-Because keyd only keeps L_MOUSE active while CapsLock is physically held,
+Because keyd only keeps L_MOUSE active while Esc is physically held,
 and every other mouse layer (L_left, L_BTN_LEFT, ...) fires from [main]
 regardless, the monitor's own modifier tracking (VirtualMouse._mods) is
 what drives mouse mode -- the swallowed -L_MOUSE costs nothing.
@@ -36,11 +39,12 @@ what drives mouse mode -- the swallowed -L_MOUSE costs nothing.
 Bindings (keyd.conf):
 
     [main]
-    capslock    = layer(L_MOUSE)         # Alt+CapsLock: the mouse mode switch
+    esc         = layer(L_MOUSE)         # Alt+Esc: the mouse mode switch
+    capslock    = layer(L_CAPSLOCK)      # empty layer: CapsLock disabled
     backslash   = layer(L_BTN_LEFT_HOLD) # left button toggle (click to hold)
     [           = layer(L_BTN_LEFT)      # left button  (tap = click)
     ]           = layer(L_BTN_RIGHT)     # right button
-    f1 / f2     = layer(L_F_left/F_right)# Alt+F1 arms; then F1/F2 click
+    f1 / f2     = layer(L_F_left/F_right)# click-arm on by default; F1/F2 click
     h/l/k/j     = layer(L_left/...)      # always swallowed, re-emitted below
     arrows      = layer(L_arrow_...)     # swallowed too: move in mode, else type
     u/i/o/p     = layer(L_scroll_...)    # scroll cluster
@@ -57,12 +61,12 @@ With mouse mode ON (toggled):
     arrows     -> move the pointer with the same steps as h/l/k/j
     u/i/o/p    -> scroll left/down/up/right (one notch, then repeat)
 
-Click-arm layer (independent of the mouse mode):
+Click-arm layer (independent of the mouse mode, ON by default):
 
-    Alt+F1     -> toggle: arm/disarm F1/F2 as mouse buttons
-    F1 (armed) -> left button down while held, up on release (tap = click)
-    F2 (armed) -> right button down/up
-    F1/F2 unarmed -> type plain F1/F2
+    Alt+F1        -> toggle: disarm/arm F1/F2 as mouse buttons (starts armed)
+    F1 (armed)    -> left button down while held, up on release (tap = click)
+    F2 (armed)    -> right button down/up
+    F1/F2 disarmed -> type plain F1/F2
 
 With mouse mode OFF the swallowed keys re-emit their physical key
 (MOUSE_KEYS): h/l/k/j/u/i/o/p type letters, arrows navigate as usual
@@ -90,8 +94,8 @@ brightness file of every *::capslock LED (keyd's virtual keyboards and any
 physical keyboard that accepts the write); the kernel additionally mirrors
 the EV_LED events across all keyboards (input-leds.c), so the physical
 capslock light follows the mode. keyd never emits a real capslock event
-(CapsLock is remapped to layer(L_MOUSE)), so nothing else fights for the
-LED.
+(CapsLock is remapped to the empty L_CAPSLOCK layer), so nothing else
+fights for the LED.
 
 Lifecycle: the LED is forced off at startup (a previous run that was
 kill -9'd may have left it on), on at toggle-on, off at toggle-off, and
@@ -371,10 +375,12 @@ MOUSE_KEYS = {
 }
 
 # Physical key behind the L_MOUSE layer; the toggle only fires while Alt or
-# AltGr is held (keyd.conf: capslock = layer(L_MOUSE)).
-MOUSE_KEY = e.KEY_CAPSLOCK
+# AltGr is held (keyd.conf: esc = layer(L_MOUSE)). A bare esc (no Alt) is
+# re-emitted as a synthetic ESC press/release by mouse_layer_down/up.
+MOUSE_KEY = e.KEY_ESC
+
 # Layers that hold a mouse button while their gate layer is active:
-# BTN_LEFT/BTN_RIGHT while MOUSE_LAYER (Alt+CapsLock mode) is on, F_left/
+# BTN_LEFT/BTN_RIGHT while MOUSE_LAYER (Alt+Esc mode) is on, F_left/
 # F_right while MOUSE_CLICK_LAYER (Alt+F1 armed) is on.
 MOUSE_BUTTONS = {
     "BTN_LEFT": e.BTN_LEFT,
@@ -396,10 +402,10 @@ MOUSE_SCROLLS = {
     "scroll_down",
 }
 
-# Layer bound to CapsLock (keyd.conf: capslock = layer(L_MOUSE)), toggled ON
-# and OFF by Alt+CapsLock in run(). While the monitor has it toggled on the
-# vim keys move the pointer and scroll; otherwise the matching key is
-# re-emitted.
+# Layer bound to Esc (keyd.conf: esc = layer(L_MOUSE)), toggled ON and OFF
+# by Alt+Esc in run(). While the monitor has it toggled on the vim keys move
+# the pointer and scroll; otherwise the matching key is re-emitted. A bare
+# esc hold (no Alt) types a real ESC via mouse_layer_down/up.
 MOUSE_LAYER = "MOUSE"
 
 # Layers currently held down (movement/click/scroll). The mouse modifier is
@@ -410,7 +416,7 @@ CAPABILITIES = {
     e.EV_KEY: [e.BTN_LEFT, e.BTN_RIGHT, e.BTN_MIDDLE,
                e.KEY_0, e.KEY_1, e.KEY_MINUS, e.KEY_EQUAL,
                e.KEY_BACKSLASH, e.KEY_LEFTBRACE, e.KEY_RIGHTBRACE,
-               e.KEY_F1, e.KEY_F2,
+               e.KEY_F1, e.KEY_F2, e.KEY_ESC, e.KEY_CAPSLOCK,
                e.KEY_H, e.KEY_L, e.KEY_K, e.KEY_J,
                e.KEY_U, e.KEY_I, e.KEY_O, e.KEY_P,
                e.KEY_LEFT, e.KEY_RIGHT, e.KEY_UP, e.KEY_DOWN],
@@ -799,7 +805,7 @@ class VirtualMouse:
     """Thin wrapper around one uinput virtual mouse device.
 
     Mouse mode is a TOGGLE here: MOUSE_LAYER sits in self._mods between the
-    two Alt+CapsLock presses, and every mouse action keys off it.
+    two Alt+Esc presses, and every mouse action keys off it.
     """
 
     def __init__(self, ui):
@@ -811,6 +817,7 @@ class VirtualMouse:
         self._mods = set()                     # shift/control/alt/altgr/MOUSE
         self._mouse_keys_down = set()          # keys held as buttons or letters
         self._mouse_used = False               # anything driven during this mode
+        self._mouse_layer_esc = False          # synthetic bare-esc press emitted
 
     def get_modifier(self): return self._mods
     def set_modifier(self, name, active):
@@ -972,6 +979,22 @@ class VirtualMouse:
         for name in MOVES:
             self.move_release(name)
 
+    # Re-emit a bare (no Alt) esc hold as a real ESC press, so the key that
+    # carries the mouse layer still types. The flag makes the pair robust:
+    # up only fires if down fired, and run()'s toggle machine flushes a
+    # pending down if Alt arrives mid-press (else the ESC would stick down).
+    def mouse_layer_down(self):
+        if self._mouse_layer_esc:
+            return
+        self._mouse_layer_esc = True
+        self._emit(e.EV_KEY, MOUSE_KEY, 1)
+
+    def mouse_layer_up(self):
+        if not self._mouse_layer_esc:
+            return
+        self._mouse_layer_esc = False
+        self._emit(e.EV_KEY, MOUSE_KEY, 0)
+
     def release_mouse_layer(self):
         """End the mouse mode cleanly: stop repeats, exit held layers.
 
@@ -990,11 +1013,12 @@ class VirtualMouse:
             self._emit(e.EV_KEY, e.BTN_LEFT, 0)   # release sticky hold
 
     def mouse_key_release(self):
-        """CapsLock up: in toggle mode the release never types a key.
+        """Toggle-off path: the esc press that switches the mode never types.
 
         Kept for the pseudocode's API: it delegates to the full layer
-        release. CapsLock is *not* passed through -- not bare (inert) and
-        not with Alt (that combo is the mouse-mode switch).
+        release. That esc press is *not* passed through -- with Alt it is
+        the mouse-mode switch, and a bare esc is handled by
+        mouse_layer_down/up instead.
         """
         self.release_mouse_layer()
 
@@ -1020,6 +1044,7 @@ class DryRunMouse:
         self._mods = set()
         self._mouse_keys_down = set()
         self._mouse_used = False
+        self._mouse_layer_esc = False          # synthetic bare-esc press emitted
 
     def set_modifier(self, name, active):
         if active:
@@ -1113,8 +1138,20 @@ class DryRunMouse:
             self._mouse_keys_down.discard("BTN_LEFT_HOLD")
             print("[dry] button up (sticky toggle off) btn=BTN_LEFT")
 
+    def mouse_layer_down(self):
+        if self._mouse_layer_esc:
+            return
+        self._mouse_layer_esc = True
+        print("[dry] esc down (synthetic)")
+
+    def mouse_layer_up(self):
+        if not self._mouse_layer_esc:
+            return
+        self._mouse_layer_esc = False
+        print("[dry] esc up (synthetic)")
+
     def mouse_key_release(self):
-        print("[dry] capslock release -> release mouse layer")
+        print("[dry] esc release -> release mouse layer")
         self.release_mouse_layer()
 
     def reset_keyd_layers(self):
@@ -1164,6 +1201,9 @@ def on_layer_enter(mouse: VirtualMouse, name):
     elif name in MOVES:                           # movement key
         mouse.move_hold(name)
         return f"move {name} hold"
+    elif name == MOUSE_LAYER:
+        mouse.mouse_layer_down()
+        return f"mouse layer down"
     return None
 
 
@@ -1180,16 +1220,22 @@ def on_layer_exit(mouse: VirtualMouse, name):
     if name in MOVES:
         mouse.move_release(name)
         return "move stop"
+    if name == MOUSE_LAYER:
+        mouse.mouse_layer_up()
+        return "mouse layer up"
     return None
 
 
 def run(source, mouse: VirtualMouse):
-    """Drain keyd listen lines: Alt+CapsLock toggles mouse mode,
+    """Drain keyd listen lines: Alt+Esc toggles mouse mode,
     Alt+F1 toggles the F1/F2 click-arm."""
     global active_layers                       # to modify global var
     active_layers = set()                      # layers currently down
     toggle_layers = set()                      # layers toggled ON (monitor-side)
     consumed_presses = set()                   # + swallowed, so is their -
+
+    toggle_layers.add(MOUSE_CLICK_LAYER)        # F1/F2 click-arm: enabled by default
+    mouse.set_modifier(MOUSE_CLICK_LAYER, True) # (first Alt+F1 press disarms)
 
     try:
         for line in source:
@@ -1204,33 +1250,45 @@ def run(source, mouse: VirtualMouse):
 
             # --- the mouse-mode toggle machine -----------------------------
             if name == MOUSE_LAYER:
-                if kind == "+" and alt_pressed:                # CapsLock + alt pressed
-                    if MOUSE_LAYER in toggle_layers:
-                        # Second press: toggle mouse mode OFF. Release every
-                        # held action first so nothing keeps repeating.
-                        toggle_caplock_led(False)
-                        mouse.mouse_key_release()
-                        toggle_layers.discard(MOUSE_LAYER)
-                        mouse.set_modifier(MOUSE_LAYER, False)
-                        print(f"[action] +{name} -> toggle off (led off)")
-                    else:
-                        # First press: toggle mouse mode ON.
-                        toggle_caplock_led(True)
-                        toggle_layers.add(MOUSE_LAYER)
-                        mouse.set_modifier(MOUSE_LAYER, True)
-                        print(f"[action] +{name} -> toggle on (led on)")
-                # kind == '-' (CapsLock released) is swallowed on purpose:
-                # the mode outlives the physical keys -- that IS the toggle.
-                # A '+' while alt is NOT held falls through here too:
-                # CapsLock alone stays inert.
-                continue
+                if alt_pressed:
+                    if kind == "+":                # Esc + alt pressed
+                        if MOUSE_LAYER in toggle_layers:
+                            # Second press: toggle mouse mode OFF. Release every
+                            # held action first so nothing keeps repeating.
+                            toggle_caplock_led(False)
+                            mouse.mouse_key_release()
+                            toggle_layers.discard(MOUSE_LAYER)
+                            mouse.set_modifier(MOUSE_LAYER, False)
+                            print(f"[action] +{name} -> toggle off (led off)")
+                        else:
+                            # First press: toggle mouse mode ON.
+                            toggle_caplock_led(True)
+                            toggle_layers.add(MOUSE_LAYER)
+                            mouse.set_modifier(MOUSE_LAYER, True)
+                            print(f"[action] +{name} -> toggle on (led on)")
+                    # kind == '-' (Esc released) is swallowed on purpose:
+                    # the mode outlives the physical keys -- that IS the
+                    # toggle. But a bare esc press may still be held with
+                    # its synthetic ESC down (Alt arrived mid-press): flush
+                    # it here, else the ESC sticks forever. mouse_layer_up()
+                    # is a no-op when nothing was emitted.
+                    mouse.mouse_layer_up()
+                    continue
+                else:
+                    # Bare esc (no Alt): types a real ESC via the virtual
+                    # device instead of touching the mouse mode.
+                    if kind == "+": on_layer_enter(mouse, name)
+                    else: on_layer_exit(mouse, name)
+                    continue
 
             # --- the Alt+F1 click-arm toggle machine -----------------------
             if name == MOUSE_CLICK_LAYER:
                 if kind == "+" and alt_pressed:
-                    # Alt+F1 arms: from then on every plain F1/F2 press is a
-                    # momentary left/right button click (on_layer_enter's
-                    # gate). A second Alt+F1 disarms. No LED state involved.
+                    # Alt+F1 toggles the arm: while armed every plain
+                    # F1/F2 press is a momentary left/right button click
+                    # (on_layer_enter's gate), while disarmed they type
+                    # themselves. The arm starts ON (run()'s init), so the
+                    # first Alt+F1 disarms. No LED state involved.
                     if MOUSE_CLICK_LAYER in toggle_layers:
                         toggle_layers.discard(MOUSE_CLICK_LAYER)
                         mouse.set_modifier(MOUSE_CLICK_LAYER, False)

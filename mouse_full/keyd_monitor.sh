@@ -1,20 +1,23 @@
 #!/usr/bin/env bash
 
-# The vim mouse-key layer, Alt+CapsLock-TOGGLE edition
+# The vim mouse-key layer, Alt+Esc-TOGGLE edition
 
-# Alt+CapsLock -> TOGGLE mouse mode: press once for mouse mode ON (capslock
+# Alt+Esc   -> TOGGLE mouse mode: press once for mouse mode ON (capslock
 #              LED lights), press again for OFF (LED off, everything
-#              released). AltGr counts as Alt. CapsLock alone is inert and
-#              the key never types CapsLock in this mode.
+#              released). AltGr counts as Alt. Esc alone still types a
+#              real ESC (the listener re-emits it, even in mouse mode).
+#              CapsLock is disabled: mapped to an empty layer, it never
+#              types and never caps-locks.
 # \         -> in mouse mode: left button toggle (first press holds it
 #              down, next press releases it; survives key and layer exit,
 #              released when mouse mode toggles off)
 #              outside mouse mode: types a plain backslash
 # [         -> left button  (held -> down, released -> up; tap = click)
 # ]         -> right button (tap = click, hold = drag)
-# Alt+F1    -> TOGGLE click-arm: while armed, plain F1/F2 presses are
-#              momentary left/right button clicks; a second Alt+F1 disarms
-#              (unarmed, F1/F2 type themselves)
+# Alt+F1    -> TOGGLE click-arm (armed by default at start, so the first
+#              Alt+F1 disarms): while armed, plain F1/F2 presses are
+#              momentary left/right button clicks; while disarmed, F1/F2
+#              type themselves
 #
 # Vim navigation keys (always passed to the listener):
 # mode on  -> h/l/k/j and the arrow keys move the pointer

@@ -4,7 +4,7 @@ A mouse emulator allow you to navigate mouse using the keyboard.
 This project built on keyd default socket listener, support 2 main mode (2 folders):
 
 + `mouse_full`
-  + Same Function-key click and scroll as `mouse_click`, plus an `Alt+CapsLock`-TOGGLE mouse layer on the vim keys with full capslock LED support: the LED mirrors the mode state.
+  + Same Function-key click and scroll as `mouse_click`, plus an `Alt+Esc`-TOGGLE mouse layer on the vim keys with full capslock LED support: the LED mirrors the mode state. Esc alone still types ESC; CapsLock is disabled outright.
 + `mouse_click`
   + Click and scroll are handled by the Function keys. Pointer movement stays on your trackpad.
 
@@ -60,19 +60,20 @@ sudo ./mouse_full/keyd_monitor.sh --DKB=on    # + disable the built-in keyboard
 ./toggle_touchpad_on.sh
 ```
 
-Everything from `mouse_click`, plus pointer movement: `Alt+CapsLock` TOGGLES the mouse mode (no holding) on the vim and arrow keys, and the capslock LED shows the state.
+Everything from `mouse_click`, plus pointer movement: `Alt+Esc` TOGGLES the mouse mode (no holding) on the vim and arrow keys, and the capslock LED shows the state.
 
 | Key | Action |
 |-----|--------|
-| `Alt+CapsLock` (press) | Toggle mouse mode ON — capslock LED lights |
-| `Alt+CapsLock` (press again) | Toggle OFF — LED off, every hold/repeat released |
-| `CapsLock` alone | Nothing (still swallowed — never caps-locks) |
+| `Alt+Esc` (press) | Toggle mouse mode ON — capslock LED lights |
+| `Alt+Esc` (press again) | Toggle OFF — LED off, every hold/repeat released |
+| `Esc` alone | Types a real `Esc` (the listener re-emits it, even while mouse mode is on) |
+| `CapsLock` | Nothing — mapped to an empty layer, never caps-locks |
 | `h` / `l` / `k` / `j` (mode on) | Move pointer, repeats while held (`k` up, `j` down) |
 | `arrows` (mode on) | Move pointer with the same steps as the vim keys |
 | `u` / `i` / `o` / `p` (mode on) | Scroll left / down / up / right, repeats while held |
 | `[` / `]` (mode on) | Left / right button — click on tap, drag while held |
 | `\` (mode on) | Toggle the left button held down / released |
-| `Alt+F1` (any time) | Toggle the click-arm: armed, plain `F1`/`F2` = momentary left / right click; disarmed, they type themselves |
+| `Alt+F1` (any time) | Toggle the click-arm (armed by default): armed, plain `F1`/`F2` = momentary left / right click; disarmed, they type themselves |
 | those keys (mode off) | Type themselves — letters, arrows navigate, `[`/`]`, `\` |
 
 Two movement keys held together move diagonally. The step is picked from the modifiers held at key down (`Shift` = fast, `Shift+Ctrl` = fastest) and stays fixed for that hold.
@@ -116,7 +117,7 @@ sudo ./mouse_full/setup_keyd_hook.sh
 
 The default python listener will reset the keyd conf by itself. However if the program somehow do not end gracefully then we implement another safety layer on top.
 
-Messing with keyd is actually quite scary you know, in this project if the python listener is not running then the keyboard will not work properly. Keyd grasps all the device so any keyboard you plugin into your computer won't work properly even if you on the CLI mode without the desktop!. Only way to reset keyd in this case is booting to another linux distro through USB. So another safety layer is a must for less technical person.
+Messing with keyd is actually quite scary you know, in this project if the python listener is not running then the keyboard will not work properly. Keyd grasps all the device so any keyboard you plugin into your computer won't work properly even if you on the CLI mode without the desktop!. Only way to reset keyd in this case is booting to another linux distro through USB. So another safety layer is a must for less technical person, in case something go wrong to close and re-open the lid.
 
 ## (OPTIONAL) Setup: disable touchpad tapping
 
@@ -288,25 +289,26 @@ Timings and scroll speed live in `mouse_click/mouse_key.yaml`; the file is comme
 
 ## `mouse_full` mode
 
-Same click and scroll idea as `mouse_click`, plus pointer movement — but the mouse mode is an `Alt+CapsLock` TOGGLE with capslock LED feedback.
+Same click and scroll idea as `mouse_click`, plus pointer movement — but the mouse mode is an `Alt+Esc` TOGGLE with capslock LED feedback.
 
 ### The toggle machine
 
-The toggle lives mainly in the MONITOR, not in keyd: `keyd.conf` binds `capslock = layer(L_MOUSE)` (a hold layer), and the listener converts its events into toggle semantics — gated on Alt (or AltGr) being held, which keyd reports as plain `+alt` modifier lines the monitor tracks:
+The toggle lives mainly in the MONITOR, not in keyd: `keyd.conf` binds `esc = layer(L_MOUSE)` (a hold layer), and the listener converts its events into toggle semantics — gated on Alt (or AltGr) being held, which keyd reports as plain `+alt` modifier lines the monitor tracks:
 
 ```
 +L_MOUSE while alt/altgr down ->  already toggled on? turn OFF (release everything, LED off, drop the MOUSE modifier) : turn ON (LED on, set the MOUSE modifier)
-+L_MOUSE without alt          ->  ignored: CapsLock alone is inert
--L_MOUSE  ->  swallowed: the mode outlives the physical keys -- that IS the toggle
++L_MOUSE without alt          ->  a synthetic ESC press is emitted: Esc alone still types, even in mouse mode
+-L_MOUSE while alt down       ->  swallowed: the mode outlives the physical keys -- that IS the toggle (a pending synthetic ESC is released first, so it can never stick)
+-L_MOUSE without alt          ->  the synthetic ESC release is emitted
 ```
 
-keyd only keeps `L_MOUSE` active while `CapsLock` is physically held, while every other mouse layer (`L_left`, `L_BTN_LEFT`, ...) fires from `[main]` regardless. The monitor's own modifier tracking (`VirtualMouse._mods`) is what decide the other mouse layer's behavior, so the swallowed `-L_MOUSE` only to swallow the default system `CapsLock`. Which is my purpose anyway since Capslock is never used.
+keyd only keeps `L_MOUSE` active while `Esc` is physically held, while every other mouse layer (`L_left`, `L_BTN_LEFT`, ...) fires from `[main]` regardless. The monitor's own modifier tracking (`VirtualMouse._mods`) is what decides the other mouse layers' behaviour, so the swallowed `-L_MOUSE` (alt path) is all it takes to turn the hold into a toggle. And because the esc press also carries the ESC key itself (re-emitted whenever alt is not gating), nothing is lost by binding the mode to it. CapsLock meanwhile sits in the empty `L_CAPSLOCK` layer: it never types and can never flip the real caps-lock state, which keeps the LED free to mirror the mouse mode.
 
 When the mode toggles OFF: all held layers exit, both repeaters stop, and a sticky `\` left-button hold is released too (it survives its own key but not the mode).
 
 ### The Alt+F1 click-arm
 
-A second, independent toggle machine: `F1`'s layer (`L_F_left`) click-arm switch, armed/disarmed with `Alt+F1` (AltGr counts). While armed every plain `F1`/`F2` press is a momentary left/right button click (button down while held, up on release - tap = click, hold = drag). While unarmed, the keys type plain `F1`/`F2`. The arm consumes its own `+L_F_left` press *and* its paired `-L_F_left` release, so arming never leaks a stray button-up onto a sticky `\` hold. It has no LED and works independently of the mouse mode.
+A second, independent toggle machine: `F1`'s layer (`L_F_left`) click-arm switch, **armed by default at start**, toggled with `Alt+F1` (AltGr counts) — so the first `Alt+F1` disarms, the next re-arms. While armed every plain `F1`/`F2` press is a momentary left/right button click (button down while held, up on release - tap = click, hold = drag). While unarmed, the keys type plain `F1`/`F2`. The arm consumes its own `+L_F_left` press *and* its paired `-L_F_left` release, so arming never leaks a stray button-up onto a sticky `\` hold. It has no LED and works independently of the mouse mode.
 
 Why another toggle machine ? sometimes i need to work on diagram i prefer to use my laptop touchpad for moving the mouse and scrolling while the keyboard for mouse button. I don't use mac so a window laptop touchpad do not offer great quality, the moving sensor often work but the tap often interfere with electric noise making the click jittering. Also this give someone who's not familiar with vim a minimal setup to start navigating without a mouse. Also when you need extra speed you'll need this mode.
 
@@ -319,7 +321,7 @@ Why another toggle machine ? sometimes i need to work on diagram i prefer to use
 | `\` | Toggle the left button: press holds it, press again releases; released when the mode toggles off |
 | `u` / `i` / `o` / `p` | Scroll left / down / up / right - repeats while held |
 
-When the click-arm is toggled on with `Alt+F1` (mode-independent), `F1`/`F2` also act as momentary left/right buttons; unarmed they type F1/F2.
+While the click-arm is armed (the default, mode-independent), `F1`/`F2` also act as momentary left/right buttons; `Alt+F1` disarms and they type F1/F2.
 
 ### Pointer movement
 
@@ -348,7 +350,7 @@ Step sizes and repeat timings live in `mouse_full/mouse_key.yaml` alongside the 
 
 ### Capslock LED
 
-The capslock LED mirrors the toggle state. The writing itself lives in two C++ helpers — `caplock_led_on.cpp` / `caplock_led_off.cpp` — which the launcher compiles to `bin/on` and `bin/off`; the Python `toggle_caplock_led()` just executes them. The helpers walk `/sys/class/leds` and write `1`/`0` to the `brightness` of every `*::capslock` LED (keyd's virtual keyboards plus any physical keyboard that accepts the write). The kernel also mirrors the `EV_LED` events across all keyboards (input-leds), so the physical keyboard's light follows. `keyd` never emits a real capslock event (`CapsLock` is remapped to `layer(L_MOUSE)`), so nothing else fights for the LED.
+The capslock LED mirrors the toggle state. The writing itself lives in two C++ helpers — `caplock_led_on.cpp` / `caplock_led_off.cpp` — which the launcher compiles to `bin/on` and `bin/off`; the Python `toggle_caplock_led()` just executes them. The helpers walk `/sys/class/leds` and write `1`/`0` to the `brightness` of every `*::capslock` LED (keyd's virtual keyboards plus any physical keyboard that accepts the write). The kernel also mirrors the `EV_LED` events across all keyboards (input-leds), so the physical keyboard's light follows. `keyd` never emits a real capslock event (`CapsLock` is remapped to the empty `L_CAPSLOCK` layer), so nothing else fights for the LED.
 
 Full lifecycle: LED forced off at startup (a `kill -9`'d previous run may have left it on), on at toggle-on, off at toggle-off, off again in the exit path.
 
@@ -356,9 +358,9 @@ A missing or failing helper (rc 1) is reported on stderr and never aborts the mo
 
 Writing `/sys/class/leds` needs root — the launcher already runs `sudo` (the deployment copy also installs `bin/{on,off}` next to `/usr/local/bin/keyd_monitor.py`, where the monitor looks for them).
 
-### Why Alt-Caplock instead of standalone Caplock ?
+### Why Alt+Esc instead of bare Esc ?
 
-A standalone Caplock led toggle do not work properly without some key pressed. Normally the Caplock press itself toggle the led state, since we change the led state using code we need another keypress to let the keyboard sync with the new led state. So the solution ? press a modifier before Caplock.
+`Esc` has to keep working as `Esc`: a bare press types a real ESC (the listener re-emits it, in mouse mode too), so the mode toggle needs a modifier gate — `Alt+Esc` / `AltGr+Esc` toggles, plain `Esc` types. Binding the toggle to `CapsLock` instead would have made the whole key dead; now `CapsLock` is bound to the empty `L_CAPSLOCK` layer on purpose, and its LED — freed from any caps-lock state — is reused as the mouse-mode indicator. One extra quirk from the old design survives: a code-driven capslock LED would otherwise only resync when the keyboard expects it, so every LED flip rides on a real keypress.
 
 ### Disable built-in keyboard
 
@@ -384,7 +386,7 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 printf '+L_F1\n-L_F1\n+L_S_F3\n' | ./mouse_click/keyd_monitor.py --stdin
 ```
 
-For `mouse_full`, the toggle machine runs in dry mode (LED lines print as `[dry]`, `/sys` is untouched). The toggle only fires on `+L_MOUSE` while `alt` is held — the bare `+L_MOUSE` below must do nothing — and the second gated press toggles off:
+For `mouse_full`, the toggle machine runs in dry mode (LED lines print as `[dry]`, `/sys` is untouched). The toggle only fires on `+L_MOUSE` while `alt` is held — a bare `+L_MOUSE`/`-L_MOUSE` pair instead prints a synthetic `esc down/up` (plain Esc still types) — and the second gated press toggles off:
 
 ```sh
 printf '+L_MOUSE\n+alt\n+L_MOUSE\n+L_left\n-L_left\n+alt\n+L_MOUSE\n' \
