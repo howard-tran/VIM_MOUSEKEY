@@ -110,10 +110,14 @@ Click and scroll on the Function keys; pointer movement stays on your trackpad.
 
 ## Setup keyd reset hook
 
-Setup the hook to restart keyd config on sleep and restart
+Setup the hook that manages the keyboard around sleep, and resets the keyd config on shutdown/restart
 ```sh
 sudo ./mouse_full/setup_keyd_hook.sh
 ```
+
+The sleep hook does two things:
++ **pre** (before suspend): disables the built-in keyboard — simply stops keyd (releasing its grab so the raw device shows up in X) and `xinput disable`s it.
++ **post** (after resume): enables it again — runs `/usr/local/sbin/reset-keyd-config` (blank `reset.conf` + capslock LED off + `xinput enable`).
 
 The default python listener will reset the keyd conf by itself. However if the program somehow do not end gracefully then we implement another safety layer on top.
 
